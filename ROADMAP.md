@@ -1,0 +1,52 @@
+# Development checklist
+
+The first playable milestone is a Windows x64 build that can switch between Classic and an original Neon Overdrive theme. The proposed 3.0 release adds modes, customization and local progression.
+
+## 1. Establish a baseline
+
+- [x] Fork the repository and connect the local checkout to the fork and upstream.
+- [x] Smoke-test the published Windows x64 build with locally supplied data.
+- [ ] Build master from source with CMake, Visual Studio, SDL2 and SDL2_mixer. Record versions and repeatable build steps.
+- [ ] Keep development builds separate from the working release. Verify a clean checkout can build and locate local game data.
+- [ ] Check launch, flippers, scoring, drain, pause, audio and score persistence. Record frame times at 1080p and 4K for comparison.
+
+## 2. Make one theme playable
+
+- [ ] Trace how pb.cpp, GroupData.cpp and render.cpp associate bitmaps, depth maps and collision geometry.
+- [ ] Define a versioned theme.json with a name, author, license, supported data sets and optional graphics and sound overrides.
+- [ ] Load a single original bumper graphic and hit sound. Check sprite alignment, depth and collision timing at each supported resolution.
+- [ ] Add a theme picker to Options in winmain.cpp. Save the selection through options.cpp and allow a return to Classic.
+- [ ] Handle missing files, invalid dimensions and incompatible packs with a clear message and a working fallback. Reject paths outside the theme folder.
+- [ ] Complete Neon Overdrive with original artwork, lighting, scoreboard, sound effects and music.
+- [ ] Play a full game in each theme, restart and verify the selection persists. Check that switching themes preserves scores and controls.
+
+## 3. Finish the 3.0 presentation
+
+- [ ] Support sharp 1080p, 1440p and 4K output. Check ultrawide layouts for stretching and clipping.
+- [ ] Add optional glow, sparks, trails and screen shake. Include reduced motion and a high-contrast ball.
+- [ ] Add five selectable ball appearances and a preview. Keep the collision radius consistent.
+- [ ] Build a main menu with keyboard and controller navigation, remappable inputs and independent audio levels.
+- [ ] Compare frame times and input response against the baseline with effects on and off.
+
+## 4. Add modes and progression
+
+- [ ] Keep Classic as the scoring reference. Isolate mode rules from rendering and give each competitive mode its own local leaderboard.
+- [ ] Add Endless with automatic replacement balls and session statistics.
+- [ ] Add five-minute Time Attack. Test pause, timeout and scoring at the buzzer.
+- [ ] Prototype Multiball Madness. Test simultaneous drains, replacement balls and game-over handling.
+- [ ] Store lifetime stats and personal bests locally. Test migration from existing saves and recovery after interrupted writes.
+- [ ] Define 25 achievements and verify each unlocks once. Add cosmetic rewards and a progress screen.
+
+## 5. Prepare a release
+
+- [ ] Test a fresh install and an upgrade on Windows x64, including missing data and a damaged theme pack.
+- [ ] Check licenses and credits for all bundled assets. Keep original commercial game files local and out of Git and release archives.
+- [ ] Document setup, controls, theme creation and known limitations. Package the build and verify it on a clean machine.
+
+## Later milestones
+
+- [ ] Validate the theme format with Deep Space and Synthwave 1985, then evaluate Steampunk, Dark Matter, Arcade Legends, Ocean Depths, Medieval Siege and seasonal packs.
+- [ ] Prototype Survival, Practice, Chaos modifiers, daily challenges and a mission campaign.
+- [ ] Design a data format for original tables. Test a small Event Horizon layout with a gravity well before building a full table.
+- [ ] Build a visual editor for ramps, bumpers, lights and mission triggers with an in-editor playtest.
+- [ ] Explore local tournaments, replay validation, online leaderboards and multiplayer.
