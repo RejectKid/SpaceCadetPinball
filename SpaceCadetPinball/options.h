@@ -292,6 +292,7 @@ struct optionsStruct
 	StringOption TableThemeId;
 	StringOption TexturePackId;
 	StringOption BallSkin;
+	StringOption RewardPalette;
 	BoolOption BallTrails;
 	BoolOption BumperSparks;
 	BoolOption DynamicGlow;

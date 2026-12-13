@@ -56,6 +56,8 @@ set(SOURCE_FILES
         SpaceCadetPinball/gdrv.cpp
         SpaceCadetPinball/gdrv.h
         SpaceCadetPinball/TableTheme.h
+        SpaceCadetPinball/Achievements.cpp
+        SpaceCadetPinball/Achievements.h
         SpaceCadetPinball/Records.cpp
         SpaceCadetPinball/Records.h
         SpaceCadetPinball/Arcade.cpp

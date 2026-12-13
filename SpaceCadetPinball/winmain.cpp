@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Achievements.h"
 #include "Arcade.h"
 #include "TableEffects.h"
 #include "TableTheme.h"
@@ -461,6 +462,7 @@ void winmain::MainLoop()
 
 void winmain::RenderUi()
 {
+	Achievements::Window();
 	// Transparent menu bar with a button for preventing menu lockout.
 	ImGui::PushStyleColor(ImGuiCol_MenuBarBg, ImVec4{});
 	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4{});
@@ -498,6 +500,7 @@ void winmain::RenderUi()
 		{
 			ImGuiMenuItemWShortcut(GameBindings::NewGame);
 			Arcade::Menu();
+			Achievements::Menu();
 			if (ImGui::MenuItem(pb::get_rc_string(Msg::Menu1_Launch_Ball), nullptr, false, LaunchBallEnabled))
 			{
 				end_pause();

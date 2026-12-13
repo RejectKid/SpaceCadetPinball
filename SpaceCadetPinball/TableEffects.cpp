@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Achievements.h"
 #include "TableEffects.h"
 
 #include "fullscrn.h"
@@ -256,8 +257,9 @@ void TableEffects::Draw(const std::vector<render_sprite*>& sprites, int offsetX,
 
 	const auto& theme = FindTableTheme(settings.TableThemeId.V);
 	const bool classic = &theme == &TableThemes[0];
-	const auto cool = classic ? ColorRgba{46, 205, 255, 255} : theme.Cool;
-	const auto warm = classic ? ColorRgba{255, 157, 59, 255} : theme.Warm;
+	auto cool = classic ? ColorRgba{46, 205, 255, 255} : theme.Cool;
+	auto warm = classic ? ColorRgba{255, 157, 59, 255} : theme.Warm;
+	Achievements::Apply(cool, warm);
 	if (settings.DynamicGlow)
 	{
 		for (auto sprite : sprites)

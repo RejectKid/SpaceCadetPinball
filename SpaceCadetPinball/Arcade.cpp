@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Achievements.h"
 #include "Arcade.h"
 #include "options.h"
 #include "Records.h"
@@ -59,6 +60,7 @@ namespace
 			}
 		}
 		Records::Complete(run.mode, best, run.drains, static_cast<long long>(run.elapsed));
+		Achievements::Refresh();
 	}
 
 	void Finish()
@@ -109,6 +111,7 @@ void Arcade::LoadRecords(const char* path)
 		for (auto score : Scores(mode))
 			Records::ImportBest(mode, score);
 	}
+	Achievements::Refresh();
 }
 
 void Arcade::Start(Mode mode)

@@ -156,6 +156,7 @@ optionsStruct options::Options
 	{"Table Theme", "classic"},
 	{"Texture Pack", ""},
 	{"Ball Skin", ""},
+	{"Reward palette", "Theme colors"},
 	{"Ball trails", true},
 	{"Bumper sparks", true},
 	{"Dynamic glow", true},
