@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "TableTheme.h"
 #include "winmain.h"
 
 #include "control.h"
@@ -587,6 +588,16 @@ void winmain::RenderUi()
 				                     ImGuiSliderFlags_AlwaysClamp))
 				{
 					midi::SetVolume(Options.MusicVolume);
+				}
+				ImGui::EndMenu();
+			}
+
+			if (ImGui::BeginMenu("Table Theme"))
+			{
+				for (const auto& theme : TableThemes)
+				{
+					if (ImGui::MenuItem(theme.Name, nullptr, Options.TableThemeId.V == theme.Id))
+						Options.TableThemeId.V = theme.Id;
 				}
 				ImGui::EndMenu();
 			}

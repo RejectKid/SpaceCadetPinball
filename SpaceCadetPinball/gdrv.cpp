@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "TableTheme.h"
 #include "gdrv.h"
 
 #include "GroupData.h"
@@ -141,7 +142,7 @@ void gdrv_bitmap8::CreateTexture(const char* scaleHint, int access)
 	SDL_SetTextureBlendMode(Texture, SDL_BLENDMODE_NONE);
 }
 
-void gdrv_bitmap8::BlitToTexture()
+void gdrv_bitmap8::BlitToTexture(const std::string& themeId)
 {
 	assertm(Texture, "Updating null texture");
 	int pitch = 0;
@@ -154,9 +155,22 @@ void gdrv_bitmap8::BlitToTexture()
 		&pitch
 	);
 	assertm(result == 0, "Updating non-streaming texture");
-	assertm(static_cast<unsigned>(pitch) == Width * sizeof(ColorRgba), "Padding on vScreen texture");
+	if (result != 0)
+		return;
 
-	std::memcpy(lockedPixels, BmpBufPtr1, Width * Height * sizeof(ColorRgba));
+	// Tint only the upload buffer. A live switch never changes the simulation
+	// or the source pixels retained between partial redraws.
+	const auto& theme = FindTableTheme(themeId);
+	const bool classic = &theme == &TableThemes[0];
+	for (int y = 0; y < Height; ++y)
+	{
+		auto dst = reinterpret_cast<ColorRgba*>(reinterpret_cast<uint8_t*>(lockedPixels) + y * pitch);
+		const auto src = BmpBufPtr1 + y * Stride;
+		if (classic)
+			std::memcpy(dst, src, Width * sizeof(ColorRgba));
+		else
+			std::transform(src, src + Width, dst, [&theme](ColorRgba pixel) { return theme.Tint(pixel); });
+	}
 
 	SDL_UnlockTexture(Texture);
 }

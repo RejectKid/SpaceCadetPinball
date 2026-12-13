@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "TableTheme.h"
 #include "options.h"
 
 #include "fullscrn.h"
@@ -152,6 +153,7 @@ optionsStruct options::Options
 	{"FontFileName", ""},
 	{"Language", translations::GetCurrentLanguage()->ShortName},
 	{"Hide Cursor", false},
+	{"Table Theme", "classic"},
 };
 
 void options::InitPrimary()
@@ -494,6 +496,7 @@ void options::MyUserData_WriteAll(ImGuiContext* ctx, ImGuiSettingsHandler* handl
 
 void options::PostProcessOptions()
 {
+	Options.TableThemeId.V = FindTableTheme(Options.TableThemeId.V).Id;
 	winmain::ImIO->FontGlobalScale = Options.UIScale;
 	Options.FramesPerSecond = Clamp(Options.FramesPerSecond.V, MinFps, MaxFps);
 	Options.UpdatesPerSecond = Clamp(Options.UpdatesPerSecond.V, MinUps, MaxUps);

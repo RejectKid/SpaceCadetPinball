@@ -6,8 +6,9 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 
 - [x] Fork the repository and connect the local checkout to the fork and upstream.
 - [x] Smoke-test the published Windows x64 build with locally supplied data.
-- [ ] Build master from source with CMake, Visual Studio, SDL2 and SDL2_mixer. Record versions and repeatable build steps.
-- [ ] Keep development builds separate from the working release. Verify a clean checkout can build and locate local game data.
+- [x] Build the Windows x64 baseline from source and record [versions and build steps](Doc/Windows-build.md).
+- [x] Keep the source build in bin/Release and verify it starts with local game data alongside the executable.
+- [ ] Repeat the documented build and data setup from a clean checkout.
 - [ ] Check launch, flippers, scoring, drain, pause, audio and score persistence. Record frame times at 1080p and 4K for comparison.
 
 ## 2. Make one theme playable
@@ -15,7 +16,8 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 - [ ] Trace how pb.cpp, GroupData.cpp and render.cpp associate bitmaps, depth maps and collision geometry.
 - [ ] Define a versioned theme.json with a name, author, license, supported data sets and optional graphics and sound overrides.
 - [ ] Load a single original bumper graphic and hit sound. Check sprite alignment, depth and collision timing at each supported resolution.
-- [ ] Add a theme picker to Options in winmain.cpp. Save the selection through options.cpp and allow a return to Classic.
+- [x] Add a live Table Theme picker under Options with persisted selection and Classic fallback.
+- [x] Verify Neon Overdrive and Deep Space color previews and a lossless return to Classic on a test texture.
 - [ ] Handle missing files, invalid dimensions and incompatible packs with a clear message and a working fallback. Reject paths outside the theme folder.
 - [ ] Complete Neon Overdrive with original artwork, lighting, scoreboard, sound effects and music.
 - [ ] Play a full game in each theme, restart and verify the selection persists. Check that switching themes preserves scores and controls.
@@ -45,7 +47,7 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 
 ## Later milestones
 
-- [ ] Validate the theme format with Deep Space and Synthwave 1985, then evaluate Steampunk, Dark Matter, Arcade Legends, Ocean Depths, Medieval Siege and seasonal packs.
+- [ ] Expand the Deep Space color preview into a full pack and validate the theme format with Deep Space and Synthwave 1985, then evaluate Steampunk, Dark Matter, Arcade Legends, Ocean Depths, Medieval Siege and seasonal packs.
 - [ ] Prototype Survival, Practice, Chaos modifiers, daily challenges and a mission campaign.
 - [ ] Design a data format for original tables. Test a small Event Horizon layout with a gravity well before building a full table.
 - [ ] Build a visual editor for ramps, bumpers, lights and mission triggers with an in-editor playtest.

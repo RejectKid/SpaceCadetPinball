@@ -54,7 +54,7 @@ struct gdrv_bitmap8
 	~gdrv_bitmap8();
 	void ScaleIndexed(float scaleX, float scaleY);
 	void CreateTexture(const char* scaleHint, int access);
-	void BlitToTexture();
+	void BlitToTexture(const std::string& themeId);
 	ColorRgba* BmpBufPtr1;
 	char* IndexedBmpPtr;
 	int Width;

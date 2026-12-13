@@ -54,6 +54,7 @@ set(SOURCE_FILES
         SpaceCadetPinball/fullscrn.h
         SpaceCadetPinball/gdrv.cpp
         SpaceCadetPinball/gdrv.h
+        SpaceCadetPinball/TableTheme.h
         SpaceCadetPinball/GroupData.cpp
         SpaceCadetPinball/GroupData.h
         SpaceCadetPinball/high_score.cpp

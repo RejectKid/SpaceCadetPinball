@@ -454,7 +454,7 @@ void render::SpriteViewer(bool* show)
 
 void render::PresentVScreen()
 {
-	vscreen->BlitToTexture();
+	vscreen->BlitToTexture(options::Options.TableThemeId.V);
 
 	if (offset_x == 0 && offset_y == 0)
 	{
