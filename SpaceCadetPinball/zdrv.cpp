@@ -45,7 +45,7 @@ void zdrv::fill(zmap_header_type* zmap, int width, int height, int xOff, int yOf
 
 void zdrv::paint(int width, int height, gdrv_bitmap8* dstBmp, int dstBmpXOff, int dstBmpYOff, zmap_header_type* dstZMap,
                  int dstZMapXOff, int dstZMapYOff, gdrv_bitmap8* srcBmp, int srcBmpXOff, int srcBmpYOff,
-                 zmap_header_type* srcZMap, int srcZMapXOff, int srcZMapYOff)
+                 zmap_header_type* srcZMap, int srcZMapXOff, int srcZMapYOff, const render_sprite* owner)
 {
 	assertm(srcBmp->BitmapType != BitmapTypes::Spliced, "Wrong bmp type");
 
@@ -62,6 +62,7 @@ void zdrv::paint(int width, int height, gdrv_bitmap8* dstBmp, int dstBmpXOff, in
 			{
 				*dstPtr = *srcPtr;
 				*dstPtrZ = *srcPtrZ;
+				dstBmp->Owners[dstPtr - dstBmp->BmpBufPtr1] = owner;
 			}
 			++srcPtr;
 			++dstPtr;
@@ -78,7 +79,7 @@ void zdrv::paint(int width, int height, gdrv_bitmap8* dstBmp, int dstBmpXOff, in
 
 void zdrv::paint_flat(int width, int height, gdrv_bitmap8* dstBmp, int dstBmpXOff, int dstBmpYOff,
                       zmap_header_type* zMap, int dstZMapXOff, int dstZMapYOff, gdrv_bitmap8* srcBmp, int srcBmpXOff,
-                      int srcBmpYOff, uint16_t depth)
+                      int srcBmpYOff, uint16_t depth, const render_sprite* owner)
 {
 	assertm(srcBmp->BitmapType != BitmapTypes::Spliced, "Wrong bmp type");
 
@@ -93,6 +94,7 @@ void zdrv::paint_flat(int width, int height, gdrv_bitmap8* dstBmp, int dstBmpXOf
 			if ((*srcPtr).Color && *zPtr > depth)
 			{
 				*dstPtr = *srcPtr;
+				dstBmp->Owners[dstPtr - dstBmp->BmpBufPtr1] = owner;
 			}
 			++srcPtr;
 			++dstPtr;

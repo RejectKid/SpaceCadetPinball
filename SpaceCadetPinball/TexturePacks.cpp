@@ -6,6 +6,9 @@
 #include "options.h"
 #include "pb.h"
 #include "render.h"
+#include "TableTheme.h"
+#include "fullscrn.h"
+#include "winmain.h"
 
 #include <cerrno>
 #include <charconv>
@@ -31,12 +34,26 @@ namespace
 		fs::path Directory;
 		Json Textures;
 		Json Sounds;
+		Json BallSkins;
 	};
 
 	using Chunk = std::unique_ptr<Mix_Chunk, decltype(&Mix_FreeChunk)>;
 	using Sounds = std::map<int, Chunk>;
 	Sounds activeSounds;
 	using Pixels = std::vector<ColorRgba>;
+	using Texture = std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)>;
+
+	struct Artwork
+	{
+		int Width, Height;
+		Pixels Colors;
+		Texture Overlay{nullptr, SDL_DestroyTexture};
+		Texture Preview{nullptr, SDL_DestroyTexture};
+	};
+	using Frames = std::map<gdrv_bitmap8*, Artwork>;
+	using Skins = std::map<std::string, Artwork>;
+	Frames highResolution;
+	Skins ballSkins;
 	using Replacements = std::map<gdrv_bitmap8*, Pixels>;
 	std::map<std::string, Pack> packs;
 	std::vector<std::string> errors;
@@ -109,28 +126,37 @@ namespace
 		}
 	};
 
-	Pixels ReadTexture(const Bytes& bytes, const gdrv_bitmap8& target)
+	Artwork ReadTexture(const Bytes& bytes, const gdrv_bitmap8* target)
 	{
 		int width, height, channels;
 		const auto size = static_cast<int>(bytes.size());
 		if (!stbi_info_from_memory(bytes.data(), size, &width, &height, &channels))
 			throw std::runtime_error("Expected a PNG or BMP image");
-		if (width != target.Width || height != target.Height)
-			throw std::runtime_error("Expected " + std::to_string(target.Width) + "x" + std::to_string(target.Height));
+		if (target)
+		{
+			const int scale = target->Width ? width / target->Width : 0;
+			if (scale < 1 || scale > 4 || width != scale * target->Width || height != scale * target->Height)
+				throw std::runtime_error("Expected 1x to 4x " + std::to_string(target->Width) + "x" +
+				                         std::to_string(target->Height));
+		}
+		else if (width != height || width < 8 || width > 256)
+			throw std::runtime_error("Ball skins must be square, 8 to 256 pixels");
+		if (width > 4096 || height > 4096)
+			throw std::runtime_error("Image exceeds 4096 pixels per side");
 
 		using Image = std::unique_ptr<stbi_uc, decltype(&stbi_image_free)>;
 		Image image(stbi_load_from_memory(bytes.data(), size, &width, &height, &channels, STBI_rgb_alpha),
 		            stbi_image_free);
-		if (!image || width != target.Width || height != target.Height)
+		if (!image)
 			throw std::runtime_error("Cannot decode image");
-		Pixels pixels(target.Stride * target.Height);
+		Pixels pixels(width * height);
 		auto rgba = image.get();
 		for (int y = 0; y < height; ++y)
 		{
 			for (int x = 0; x < width; ++x, rgba += 4)
-				pixels[y * target.Stride + x] = ColorRgba{rgba[0], rgba[1], rgba[2], rgba[3]};
+				pixels[y * width + x] = ColorRgba{rgba[0], rgba[1], rgba[2], rgba[3]};
 		}
-		return pixels;
+		return {width, height, std::move(pixels)};
 	}
 
 	Sounds PrepareSounds(const Pack& pack, MediaReader& reader)
@@ -158,9 +184,10 @@ namespace
 		return result;
 	}
 
-	Replacements PrepareTextures(const Pack& pack, MediaReader& reader)
+	Frames PrepareTextures(const Pack& pack, MediaReader& reader)
 	{
-		Replacements result;
+		Frames result;
+		size_t totalPixels = 0;
 		auto& table = *pb::record_table;
 		for (const auto& item : pack.Textures.items())
 		{
@@ -177,12 +204,17 @@ namespace
 				if (frames[i].is_null())
 					continue;
 				auto target = table.GetBitmap(index + static_cast<int>(i));
-				if (!target || !table.GetZMap(index + static_cast<int>(i)) || result.count(target))
-					throw std::runtime_error("Expected a unique depth-mapped sprite for " + group);
+				const bool ball = group == "ball" || group == "ball0" || group == "ball1" || group == "ball2";
+				if (!target || (!ball && !table.GetZMap(index + static_cast<int>(i))) || result.count(target))
+					throw std::runtime_error("Invalid or duplicate sprite for " + group);
 				auto file = frames[i].get<std::string>();
 				try
 				{
-					result.emplace(target, ReadTexture(reader.Read(file), *target));
+					auto frame = ReadTexture(reader.Read(file), target);
+					totalPixels += frame.Colors.size();
+					if (totalPixels > 32 * 1024 * 1024)
+						throw std::runtime_error("Decoded sprite data exceeds 128 MiB");
+					result.emplace(target, std::move(frame));
 				}
 				catch (const std::exception& error)
 				{
@@ -190,8 +222,8 @@ namespace
 				}
 			}
 		}
-		if (result.empty() && pack.Sounds.empty())
-			throw std::runtime_error("Specify at least one texture or sound");
+		if (result.empty() && pack.Sounds.empty() && pack.BallSkins.empty())
+			throw std::runtime_error("Specify at least one texture, ball skin or sound");
 		return result;
 	}
 
@@ -203,10 +235,51 @@ namespace
 		render::invalidate_bitmap(&target);
 	}
 
+	// Keep a box-filtered copy in the original buffer for native rendering,
+	// previews and fallback. The detailed samples survive for scaled output.
+	Pixels Composite(Artwork& frame, const gdrv_bitmap8& bitmap, const Pixels& original)
+	{
+		const int scale = frame.Width / bitmap.Width;
+		const int samples = scale * scale;
+		Pixels native = original;
+		for (int y = 0; y < bitmap.Height; ++y)
+		{
+			for (int x = 0; x < bitmap.Width; ++x)
+			{
+				const auto index = y * bitmap.Stride + x;
+				auto base = original[index];
+				int red = 0, green = 0, blue = 0;
+				for (int dy = 0; dy < scale; ++dy)
+				{
+					for (int dx = 0; dx < scale; ++dx)
+					{
+						auto& pixel = frame.Colors[(y * scale + dy) * frame.Width + x * scale + dx];
+						int alpha = pixel.GetAlpha();
+						auto blend = [alpha](int front, int back) {
+							return static_cast<uint8_t>((alpha * front + (255 - alpha) * back + 127) / 255);
+						};
+						if (!base.Color)
+							pixel = base;
+						else
+							pixel = ColorRgba{blend(pixel.GetRed(), base.GetRed()), blend(pixel.GetGreen(), base.GetGreen()),
+							                  blend(pixel.GetBlue(), base.GetBlue()), 255};
+						red += pixel.GetRed();
+						green += pixel.GetGreen();
+						blue += pixel.GetBlue();
+					}
+				}
+				native[index] = ColorRgba{static_cast<uint8_t>(red / samples), static_cast<uint8_t>(green / samples),
+				                          static_cast<uint8_t>(blue / samples), base.GetAlpha()};
+			}
+		}
+		return native;
+	}
+
 	void Select(const std::string& id)
 	{
 		lastError.clear();
-		Replacements pending;
+		Frames pending;
+		Skins skins;
 		Sounds sounds;
 		if (!id.empty())
 		{
@@ -218,6 +291,14 @@ namespace
 				MediaReader reader{pack->second.Directory, {}};
 				pending = PrepareTextures(pack->second, reader);
 				sounds = PrepareSounds(pack->second, reader);
+				for (const auto& skin : pack->second.BallSkins.items())
+				{
+					const auto& name = skin.key();
+					if (name.empty() || name.size() > 64 || name.find_first_of("#\r\n") != std::string::npos ||
+					    name.find('\0') != std::string::npos || skins.size() >= 32)
+						throw std::runtime_error("Invalid ball skin name or more than 32 skins");
+					skins.emplace(name, ReadTexture(reader.Read(skin.value().get<std::string>()), nullptr));
+				}
 			}
 			catch (const std::exception& error)
 			{
@@ -226,32 +307,35 @@ namespace
 			}
 		}
 
-		// Validate the complete pack before changing any live sprites.
-		for (const auto& entry : originals)
-			SetPixels(*entry.first, entry.second);
-		originals.clear();
+		// Stage both representations before touching the active pack.
+		Replacements native, backups;
 		for (auto& entry : pending)
 		{
-			auto& bitmap = *entry.first;
-			auto source = bitmap.BmpBufPtr1;
-			originals.emplace(&bitmap, Pixels(source, source + entry.second.size()));
-			for (size_t i = 0; i < entry.second.size(); ++i)
-			{
-				auto& pixel = entry.second[i];
-				int alpha = pixel.GetAlpha();
-				auto blend = [alpha](int front, int back) {
-					return static_cast<uint8_t>((alpha * front + (255 - alpha) * back + 127) / 255);
-				};
-				const auto original = source[i];
-				if (!original.Color || alpha == 0)
-					pixel = original;
-				else
-					pixel = ColorRgba{blend(pixel.GetRed(), original.GetRed()),
-					                  blend(pixel.GetGreen(), original.GetGreen()),
-					                  blend(pixel.GetBlue(), original.GetBlue()), original.GetAlpha()};
-			}
-			SetPixels(bitmap, entry.second);
+			auto bitmap = entry.first;
+			auto previous = originals.find(bitmap);
+			auto source = bitmap->BmpBufPtr1;
+			auto& base = backups[bitmap];
+			if (previous == originals.end())
+				base.assign(source, source + bitmap->Stride * bitmap->Height);
+			else
+				base = previous->second;
+			native.emplace(bitmap, Composite(entry.second, *bitmap, base));
 		}
+		for (const auto& entry : originals)
+			if (!native.count(entry.first))
+				SetPixels(*entry.first, entry.second);
+		for (const auto& entry : native)
+			SetPixels(*entry.first, entry.second);
+		for (auto it = pending.begin(); it != pending.end();)
+		{
+			if (it->first->Width == it->second.Width)
+				it = pending.erase(it);
+			else
+				++it;
+		}
+		originals.swap(backups);
+		highResolution.swap(pending);
+		ballSkins.swap(skins);
 		activeSounds.swap(sounds);
 		options::Options.TexturePackId.V = id;
 	}
@@ -269,7 +353,9 @@ namespace
 		});
 		auto textures = data.value("textures", Json::object());
 		auto sounds = data.value("sounds", Json::object());
-		if (data.at("version") != 1 || !textures.is_object() || !sounds.is_object() || !data.at("dataSets").is_array())
+		auto skins = data.value("ballSkins", Json::object());
+		if (data.at("version") != 1 || !textures.is_object() || !sounds.is_object() ||
+		    !skins.is_object() || !data.at("dataSets").is_array())
 			throw std::runtime_error("Invalid version 1 manifest");
 		for (auto key : {"name", "author", "license"})
 		{
@@ -283,8 +369,99 @@ namespace
 		const auto& sets = data.at("dataSets");
 		if (std::find(sets.begin(), sets.end(), file) == sets.end())
 			throw std::runtime_error("Incompatible with " + file);
-		packs.emplace(directory.filename().u8string(), Pack{data.at("name"), directory, std::move(textures), std::move(sounds)});
+		Pack pack{data.at("name"), directory, std::move(textures), std::move(sounds), std::move(skins)};
+		packs.emplace(directory.filename().u8string(), std::move(pack));
 	}
+
+	SDL_Texture* CreateTexture(const Artwork& art, int access)
+	{
+		UsingSdlHint filtering{SDL_HINT_RENDER_SCALE_QUALITY, "linear"};
+		auto texture = SDL_CreateTexture(winmain::Renderer, SDL_PIXELFORMAT_ARGB8888, access, art.Width, art.Height);
+		if (texture)
+			SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+		return texture;
+	}
+
+	void DrawArtwork(Artwork& art, const render_sprite& sprite, int offsetX, int offsetY)
+	{
+		const auto& rect = sprite.BmpRect;
+		const auto& screen = *render::vscreen;
+		if (rect.Width <= 0 || rect.Height <= 0)
+			return;
+		if (!art.Overlay)
+			art.Overlay.reset(CreateTexture(art, SDL_TEXTUREACCESS_STREAMING));
+		void* buffer;
+		int pitch;
+		if (!art.Overlay || SDL_LockTexture(art.Overlay.get(), nullptr, &buffer, &pitch) != 0)
+			return;
+
+		const auto& theme = FindTableTheme(options::Options.TableThemeId.V);
+		// Preserve the selected ball's distinct color across table presets.
+		const bool tint = sprite.VisualType != VisualTypes::Ball && &theme != &TableThemes[0];
+		for (int y = 0; y < art.Height; ++y)
+		{
+			const int sy = rect.YPosition + y * rect.Height / art.Height;
+			auto row = reinterpret_cast<ColorRgba*>(static_cast<uint8_t*>(buffer) + pitch * y);
+			for (int x = 0; x < art.Width; ++x)
+			{
+				const int sx = rect.XPosition + x * rect.Width / art.Width;
+				// Use the same winner as the software renderer, including ball
+				// overlap, ramps and the transparent areas outside flippers.
+				if (sx < 0 || sx >= screen.Width || sy < 0 || sy >= screen.Height ||
+				    screen.Owners[sy * screen.Stride + sx] != &sprite)
+				{
+					row[x] = ColorRgba{0};
+					continue;
+				}
+				auto color = art.Colors[y * art.Width + x];
+				row[x] = tint ? theme.Tint(color) : color;
+			}
+		}
+		SDL_UnlockTexture(art.Overlay.get());
+
+		const auto& dest = render::DestinationRect;
+		const float scaleX = static_cast<float>(dest.w) / screen.Width;
+		const float scaleY = static_cast<float>(dest.h) / screen.Height;
+		const float left = dest.x + scaleX * rect.XPosition + offsetX * fullscrn::ScaleX;
+		const float top = dest.y + scaleY * rect.YPosition + offsetY * fullscrn::ScaleY;
+#if SDL_VERSION_ATLEAST(2, 0, 10)
+		SDL_FRect target{left, top, rect.Width * scaleX, rect.Height * scaleY};
+		SDL_RenderCopyF(winmain::Renderer, art.Overlay.get(), nullptr, &target);
+#else
+		SDL_Rect target{static_cast<int>(round(left)), static_cast<int>(round(top)),
+		                static_cast<int>(round(rect.Width * scaleX)), static_cast<int>(round(rect.Height * scaleY))};
+		SDL_RenderCopy(winmain::Renderer, art.Overlay.get(), nullptr, &target);
+#endif
+	}
+
+	void BallMenu()
+	{
+		if (ballSkins.empty() || !ImGui::BeginMenu("Ball Skin"))
+			return;
+		auto& selected = options::Options.BallSkin.V;
+		if (ImGui::MenuItem("Table default", nullptr, !ballSkins.count(selected)))
+			selected.clear();
+		for (auto& entry : ballSkins)
+		{
+			auto& art = entry.second;
+			if (!art.Preview)
+			{
+				art.Preview.reset(CreateTexture(art, SDL_TEXTUREACCESS_STATIC));
+				if (art.Preview)
+					SDL_UpdateTexture(art.Preview.get(), nullptr, art.Colors.data(), art.Width * sizeof(ColorRgba));
+			}
+			if (art.Preview)
+			{
+				float size = ImGui::GetTextLineHeight() * 1.6f;
+				ImGui::Image(art.Preview.get(), ImVec2(size, size));
+				ImGui::SameLine();
+			}
+			if (ImGui::MenuItem(entry.first.c_str(), nullptr, entry.first == selected))
+				selected = entry.first;
+		}
+		ImGui::EndMenu();
+	}
+
 }
 
 Mix_Chunk* TexturePacks::SoundForGroup(int groupIndex, Mix_Chunk* original)
@@ -296,6 +473,8 @@ Mix_Chunk* TexturePacks::SoundForGroup(int groupIndex, Mix_Chunk* original)
 void TexturePacks::Clear()
 {
 	activeSounds.clear();
+	highResolution.clear();
+	ballSkins.clear();
 	originals.clear();
 	packs.clear();
 	errors.clear();
@@ -345,8 +524,35 @@ void TexturePacks::Load(const char* basePath)
 		Select(saved);
 }
 
+void TexturePacks::DrawSprites(const std::vector<render_sprite*>& sprites, const std::vector<render_sprite*>& balls,
+                               int offsetX, int offsetY)
+{
+	auto skin = ballSkins.find(options::Options.BallSkin.V);
+	const bool enlarged = render::DestinationRect.w > render::vscreen->Width ||
+	                      render::DestinationRect.h > render::vscreen->Height;
+	auto drawFrame = [&](const render_sprite* sprite) {
+		auto frame = highResolution.find(sprite->Bmp);
+		if (frame != highResolution.end())
+			DrawArtwork(frame->second, *sprite, offsetX, offsetY);
+	};
+
+	if (enlarged && !highResolution.empty())
+		for (auto sprite : sprites)
+			drawFrame(sprite);
+	for (auto ball : balls)
+	{
+		if (!ball->Bmp)
+			continue;
+		if (skin != ballSkins.end())
+			DrawArtwork(skin->second, *ball, offsetX, offsetY);
+		else if (enlarged)
+			drawFrame(ball);
+	}
+}
+
 void TexturePacks::Menu()
 {
+	BallMenu();
 	if (!ImGui::BeginMenu("Textures and Sounds"))
 		return;
 	const auto& selected = options::Options.TexturePackId.V;

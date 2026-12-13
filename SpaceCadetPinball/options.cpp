@@ -155,6 +155,7 @@ optionsStruct options::Options
 	{"Hide Cursor", false},
 	{"Table Theme", "classic"},
 	{"Texture Pack", ""},
+	{"Ball Skin", ""},
 };
 
 void options::InitPrimary()

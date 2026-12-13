@@ -31,7 +31,9 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 
 - [ ] Support sharp 1080p, 1440p and 4K output. Check ultrawide layouts for stretching and clipping.
 - [ ] Add optional glow, sparks, trails and screen shake. Include reduced motion and a high-contrast ball.
-- [ ] Add five selectable ball appearances and a preview. Keep the collision radius consistent.
+- [x] Support 1× through 4× custom sprite artwork with native-size filtering and depth masking.
+- [x] Add original 4× artwork for all eight frames on both Pulse flippers.
+- [x] Add five selectable ball skins with previews and saved selection. Verify all seven perspective sizes and occlusion.
 - [ ] Build a main menu with keyboard and controller navigation, remappable inputs and independent audio levels.
 - [ ] Compare frame times and input response against the baseline with effects on and off.
 

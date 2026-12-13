@@ -45,6 +45,8 @@ private:
 
 static_assert(sizeof(ColorRgba) == 4, "Wrong size of RGBA color");
 
+struct render_sprite;
+
 struct gdrv_bitmap8
 {
 	gdrv_bitmap8(int width, int height);
@@ -55,6 +57,8 @@ struct gdrv_bitmap8
 	void ScaleIndexed(float scaleX, float scaleY);
 	void CreateTexture(const char* scaleHint, int access);
 	void BlitToTexture(const std::string& themeId);
+	// Only the playfield and ball backups track which sprite won the depth test.
+	std::vector<const render_sprite*> Owners;
 	ColorRgba* BmpBufPtr1;
 	char* IndexedBmpPtr;
 	int Width;

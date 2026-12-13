@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "render.h"
+#include "TexturePacks.h"
 
 #include "fullscrn.h"
 #include "GroupData.h"
@@ -102,6 +103,7 @@ void render_sprite::ball_set(gdrv_bitmap8* bmp, float depth, int xPos, int yPos)
 void render::init(gdrv_bitmap8* bmp, int width, int height)
 {
 	vscreen = new gdrv_bitmap8(width, height, false);
+	vscreen->Owners.resize(width * height);
 	zscreen = new zmap_header_type(width, height, width);
 	zdrv::fill(zscreen, zscreen->Width, zscreen->Height, 0, 0, 0xFFFF);
 	vscreen_rect.YPosition = 0;
@@ -111,7 +113,10 @@ void render::init(gdrv_bitmap8* bmp, int width, int height)
 	vscreen->YPosition = 0;
 	vscreen->XPosition = 0;
 	for (auto& ballBmp : ball_bitmap)
+	{
 		ballBmp = new gdrv_bitmap8(64, 64, false);
+		ballBmp->Owners.resize(64 * 64);
+	}
 
 	background_bitmap = bmp;
 	if (bmp)
@@ -258,7 +263,7 @@ void render::repaint(const render_sprite& sprite)
 					clipRect.YPosition - refSprite->BmpRect.YPosition,
 					refSprite->ZMap,
 					clipRect.XPosition + refSprite->ZMapOffestY - refSprite->BmpRect.XPosition,
-					clipRect.YPosition + refSprite->ZMapOffestX - refSprite->BmpRect.YPosition);
+					clipRect.YPosition + refSprite->ZMapOffestX - refSprite->BmpRect.YPosition, refSprite);
 		}
 	}
 }
@@ -294,7 +299,7 @@ void render::paint_balls()
 				ball->Bmp,
 				xPos - ball->BmpRect.XPosition,
 				yPos - ball->BmpRect.YPosition,
-				ball->Depth);
+				ball->Depth, ball);
 		}
 		else
 		{
@@ -528,6 +533,7 @@ void render::PresentVScreen()
 #endif
 	}
 
+	TexturePacks::DrawSprites(sprite_list, ball_list, offset_x, offset_y);
 	if (options::Options.DebugOverlay)
 	{
 		DebugOverlay::DrawOverlay();

@@ -227,6 +227,11 @@ void gdrv::fill_bitmap(gdrv_bitmap8* bmp, int width, int height, int xOff, int y
 
 void gdrv::fill_bitmap(gdrv_bitmap8* bmp, int width, int height, int xOff, int yOff, ColorRgba fillColor)
 {
+	if (!bmp->Owners.empty())
+	{
+		for (int row = 0; row < height; ++row)
+			std::fill_n(&bmp->Owners[(yOff + row) * bmp->Stride + xOff], width, nullptr);
+	}
 	auto bmpPtr = &bmp->BmpBufPtr1[bmp->Width * yOff + xOff];
 	for (; height > 0; --height)
 	{
@@ -242,8 +247,16 @@ void gdrv::copy_bitmap(gdrv_bitmap8* dstBmp, int width, int height, int xOff, in
 	auto srcPtr = &srcBmp->BmpBufPtr1[srcBmp->Stride * srcYOff + srcXOff];
 	auto dstPtr = &dstBmp->BmpBufPtr1[dstBmp->Stride * yOff + xOff];
 
-	for (int y = height; y > 0; --y)
+	for (int row = 0; row < height; ++row)
 	{
+		if (!dstBmp->Owners.empty())
+		{
+			auto owners = &dstBmp->Owners[(yOff + row) * dstBmp->Stride + xOff];
+			if (srcBmp->Owners.empty())
+				std::fill_n(owners, width, nullptr);
+			else
+				std::copy_n(&srcBmp->Owners[(srcYOff + row) * srcBmp->Stride + srcXOff], width, owners);
+		}
 		std::memcpy(dstPtr, srcPtr, width * sizeof(ColorRgba));
 		srcPtr += srcBmp->Stride;
 		dstPtr += dstBmp->Stride;

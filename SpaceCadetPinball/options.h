@@ -291,4 +291,5 @@ struct optionsStruct
 	BoolOption HideCursor;
 	StringOption TableThemeId;
 	StringOption TexturePackId;
+	StringOption BallSkin;
 };

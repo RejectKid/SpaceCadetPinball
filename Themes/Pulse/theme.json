@@ -79,6 +79,33 @@
       "halo-20x19-2-flash.bmp",
       "halo-21x21-3.bmp",
       "halo-20x19-3-flash.bmp"
+    ],
+    "a_flip1": [
+      "left-0.png",
+      "left-1.png",
+      "left-2.png",
+      "left-3.png",
+      "left-4.png",
+      "left-5.png",
+      "left-6.png",
+      "left-7.png"
+    ],
+    "a_flip2": [
+      "right-0.png",
+      "right-1.png",
+      "right-2.png",
+      "right-3.png",
+      "right-4.png",
+      "right-5.png",
+      "right-6.png",
+      "right-7.png"
     ]
+  },
+  "ballSkins": {
+    "Aurora": "aurora.png",
+    "Ember": "ember.png",
+    "Ion": "ion.png",
+    "Nova": "nova.png",
+    "Solar": "solar.png"
   }
 }
