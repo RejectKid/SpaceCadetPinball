@@ -26,6 +26,14 @@ Launch the source build from the repository root.
 
 Rebuild with the second CMake command after closing the game. The build copies both runtime DLLs. Git ignores bin, build and Libs.
 
+## Stage a local playtest
+
+Run the following from the project root after building Release.
+
+    .\Doc\Stage-Windows.ps1
+
+The script prints the path of a new ZIP under build. It stages the executable, SDL DLLs, documentation and tracked Pulse assets, then regenerates media.json from those assets. It requires Git and CMake. See [playtest instructions](Play-Windows.md) for controls and setup.
+
 ## Theme preview
 
 For custom sprites and WAV effects, see the [pack guide](Texture-packs.md).

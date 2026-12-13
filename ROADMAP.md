@@ -76,9 +76,13 @@ Windows x64 regression check with the original table and Pulse, using simulated 
 
 ## 5. Prepare a release
 
-- [ ] Test a fresh install and an upgrade on Windows x64, including missing data and a damaged theme pack.
+- [x] Test a fresh install and an upgrade on Windows x64, including missing data and a damaged theme pack.
 - [ ] Check licenses and credits for all bundled assets. Keep original commercial game files local and out of Git and release archives.
 - [ ] Document setup, controls, theme creation and known limitations. Package the build and verify it on a clean machine.
+
+### Windows staging check
+
+Tested a separate x64 build directory on the development PC with empty settings and an existing profile. Missing data produced the expected dialog and exit code 1. Pulse loaded with the existing volume setting, a truncated theme.json fell back to original graphics, and the repaired pack loaded when selected. The [staging script](Doc/Stage-Windows.ps1) rebuilds the media cache from tracked Pulse files. The extracted ZIP launched using local table data in a separate working directory. A clean machine and license review remain open.
 
 ## Later milestones
 
