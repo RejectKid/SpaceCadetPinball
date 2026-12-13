@@ -5,6 +5,7 @@ namespace Arcade
 	enum class Mode { Classic, Endless, TimeAttack, Multiball };
 	bool Active();
 	bool Unlimited();
+	void LoadRecords(const char* path);
 	void Start(Mode mode);
 	void Replay(bool demo);
 	void Fed();

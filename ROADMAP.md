@@ -55,8 +55,12 @@ Pulse on Windows x64 with SDL Direct3D, a moving ball and repeated bumper hits. 
 - [x] Add Endless with automatic replacement balls and session statistics.
 - [x] Add five-minute Time Attack. Test pause, timeout and scoring at the buzzer.
 - [x] Prototype Multiball Madness. Test simultaneous drains, replacement balls and game-over handling.
-- [ ] Store lifetime stats and personal bests locally. Test migration from existing saves and recovery after interrupted writes.
+- [x] Store lifetime stats and personal bests locally. Test migration from existing saves and recovery after interrupted writes.
 - [ ] Define 25 achievements and verify each unlocks once. Add cosmetic rewards and a progress screen.
+
+### Local records
+
+**Game > Lifetime stats** counts finished, unflagged games on this device. Classic multiplayer contributes one game and the highest player score. The game imports existing best scores without guessing older play times or game counts. Two checksummed career files alternate in the preferences folder. The Windows test imported existing Classic and Endless scores, reloaded all four modes, truncated the newest file and verified fallback to the previous generation. The next completed game saved and reloaded successfully.
 
 ### Playing the new modes
 

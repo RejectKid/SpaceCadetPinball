@@ -248,6 +248,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		fullscrn::init();
 
 		pb::reset_table();
+		Arcade::LoadRecords(prefPath);
 		pb::firsttime_setup();
 
 		if (strstr(lpCmdLine, "-fullscreen"))

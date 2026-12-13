@@ -663,11 +663,9 @@ void pb::launch_ball()
 
 void pb::end_game()
 {
+	Arcade::GameOver();
 	if (Arcade::Active())
-	{
-		Arcade::GameOver();
 		return;
-	}
 	int scores[4]{};
 	int scoreIndex[4]{};
 
