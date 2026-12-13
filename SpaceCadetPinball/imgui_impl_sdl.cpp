@@ -533,6 +533,7 @@ static void ImGui_ImplSDL2_UpdateGamepads()
     MAP_ANALOG(ImGuiKey_GamepadRStickDown,      SDL_CONTROLLER_AXIS_RIGHTY, +thumb_dead_zone, +32767);
     #undef MAP_BUTTON
     #undef MAP_ANALOG
+    SDL_GameControllerClose(game_controller);
 }
 
 void ImGui_ImplSDL2_NewFrame()

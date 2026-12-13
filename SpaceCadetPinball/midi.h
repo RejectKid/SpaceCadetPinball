@@ -96,6 +96,7 @@ class midi
 public:
 	static int music_init(bool mixOpen, int volume);
 	static void music_shutdown();
+	static void SetThemeMusic(Mix_Music* music);
 	static void music_play();
 	static void music_stop();
 	static void SetVolume(int volume);

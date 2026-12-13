@@ -32,12 +32,12 @@ Run the following from the project root after building Release.
 
     .\Doc\Stage-Windows.ps1
 
-The script prints the path of a new ZIP under build. It stages the executable, SDL DLLs, documentation and tracked Pulse assets, then regenerates media.json from those assets. It requires Git and CMake. See [playtest instructions](Play-Windows.md) for controls and setup.
+The script prints the path of a new ZIP under build. It stages the executable, SDL DLLs, documentation and tracked Pulse and Neon assets, then regenerates media.json from those assets. It requires Git and CMake. See [playtest instructions](Play-Windows.md) for controls and setup.
 
 ## Theme preview
 
 For custom sprites and WAV effects, see the [pack guide](Texture-packs.md).
 
-Open **Options → Table Theme** and select **Neon Overdrive** or **Deep Space**. Both apply color accents during texture upload. Choose **Classic** to restore the original colors. The selection saves on normal exit. Unknown theme IDs fall back to Classic.
+Open **Options → Table Theme** and select **Neon Overdrive** or **Deep Space**. Neon Overdrive also loads its artwork and audio on the Windows table. Deep Space is a color preview. Choose **Classic** to restore the original colors. The selection saves on normal exit. Unknown theme IDs fall back to Classic.
 
 For a manual check, switch while a ball is in play and check ball motion, score, light states and legibility. Quit normally and relaunch to confirm the selection persists.

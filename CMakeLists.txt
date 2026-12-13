@@ -62,6 +62,8 @@ set(SOURCE_FILES
         SpaceCadetPinball/Records.h
         SpaceCadetPinball/Arcade.cpp
         SpaceCadetPinball/Arcade.h
+        SpaceCadetPinball/FrontEnd.cpp
+        SpaceCadetPinball/FrontEnd.h
         SpaceCadetPinball/TableEffects.cpp
         SpaceCadetPinball/TableEffects.h
         SpaceCadetPinball/TexturePacks.h
@@ -230,6 +232,12 @@ file(DOWNLOAD
 target_include_directories(SpaceCadetPinball PRIVATE "${STB_INCLUDE_DIR}")
 
 add_custom_command(TARGET SpaceCadetPinball POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/Themes/Neon"
+        "$<TARGET_FILE_DIR:SpaceCadetPinball>/Themes/Neon"
+    COMMAND ${CMAKE_COMMAND} "-DPACK=${CMAKE_CURRENT_SOURCE_DIR}/Themes/Neon"
+        "-DOUTPUT=$<TARGET_FILE_DIR:SpaceCadetPinball>/Themes/Neon/media.json"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/CMakeModules/PackMedia.cmake"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/Themes/Pulse"
         "$<TARGET_FILE_DIR:SpaceCadetPinball>/Themes/Pulse"

@@ -3,6 +3,7 @@
 
 #include "GroupData.h"
 #include "loader.h"
+#include "midi.h"
 #include "options.h"
 #include "pb.h"
 #include "render.h"
@@ -35,6 +36,7 @@ namespace
 		Json Textures;
 		Json Sounds;
 		Json BallSkins;
+		std::string Music;
 	};
 
 	using Chunk = std::unique_ptr<Mix_Chunk, decltype(&Mix_FreeChunk)>;
@@ -223,7 +225,7 @@ namespace
 				}
 			}
 		}
-		if (result.empty() && pack.Sounds.empty() && pack.BallSkins.empty())
+		if (result.empty() && pack.Sounds.empty() && pack.BallSkins.empty() && pack.Music.empty())
 			throw std::runtime_error("Specify at least one texture, ball skin or sound");
 		return result;
 	}
@@ -276,12 +278,20 @@ namespace
 		return native;
 	}
 
+	struct MusicStream
+	{
+		Bytes data;
+		std::unique_ptr<Mix_Music, decltype(&Mix_FreeMusic)> track{nullptr, Mix_FreeMusic};
+	};
+	MusicStream activeMusic;
+
 	void Select(const std::string& id)
 	{
 		lastError.clear();
 		Frames pending;
 		Skins skins;
 		Sounds sounds;
+		MusicStream music;
 		if (!id.empty())
 		{
 			try
@@ -292,6 +302,22 @@ namespace
 				MediaReader reader{pack->second.Directory, {}};
 				pending = PrepareTextures(pack->second, reader);
 				sounds = PrepareSounds(pack->second, reader);
+				if (!pack->second.Music.empty())
+				{
+					music.data = reader.Read(pack->second.Music);
+					auto bytes = music.data.data();
+					if (music.data.size() < 44 || memcmp(bytes, "RIFF", 4) || memcmp(bytes + 8, "WAVE", 4))
+						throw std::runtime_error("Expected WAV music");
+					if (Mix_QuerySpec(nullptr, nullptr, nullptr))
+					{
+						auto stream = SDL_RWFromConstMem(bytes, static_cast<int>(music.data.size()));
+						if (!stream)
+							throw std::runtime_error(SDL_GetError());
+						music.track.reset(Mix_LoadMUSType_RW(stream, MUS_WAV, 1));
+						if (!music.track)
+							throw std::runtime_error(Mix_GetError());
+					}
+				}
 				for (const auto& skin : pack->second.BallSkins.items())
 				{
 					const auto& name = skin.key();
@@ -304,6 +330,7 @@ namespace
 			catch (const std::exception& error)
 			{
 				lastError = id + ": " + error.what();
+				fprintf(stderr, "Texture pack %s\n", lastError.c_str());
 				return;
 			}
 		}
@@ -338,6 +365,9 @@ namespace
 		highResolution.swap(pending);
 		ballSkins.swap(skins);
 		activeSounds.swap(sounds);
+		midi::SetThemeMusic(music.track.get());
+		activeMusic.track.swap(music.track);
+		activeMusic.data.swap(music.data);
 		options::Options.TexturePackId.V = id;
 	}
 
@@ -370,7 +400,8 @@ namespace
 		const auto& sets = data.at("dataSets");
 		if (std::find(sets.begin(), sets.end(), file) == sets.end())
 			throw std::runtime_error("Incompatible with " + file);
-		Pack pack{data.at("name"), directory, std::move(textures), std::move(sounds), std::move(skins)};
+		Pack pack{data.at("name"), directory, std::move(textures), std::move(sounds), std::move(skins),
+		          data.value("music", std::string{})};
 		packs.emplace(directory.filename().u8string(), std::move(pack));
 	}
 
@@ -439,7 +470,7 @@ namespace
 	{
 		if (ballSkins.empty() || !ImGui::BeginMenu("Ball Skin"))
 			return;
-		auto& selected = options::Options.BallSkin.V;
+		auto& selected = options::Options.TexturePackId.V == "Neon" ? options::Options.NeonSkin.V : options::Options.BallSkin.V;
 		if (ImGui::MenuItem("Table default", nullptr, !ballSkins.count(selected)))
 			selected.clear();
 		for (auto& entry : ballSkins)
@@ -475,6 +506,9 @@ void TexturePacks::Clear()
 {
 	contrastBall.Overlay.reset();
 	activeSounds.clear();
+	midi::SetThemeMusic(nullptr);
+	activeMusic.track.reset();
+	activeMusic.data.clear();
 	highResolution.clear();
 	ballSkins.clear();
 	originals.clear();
@@ -529,7 +563,8 @@ void TexturePacks::Load(const char* basePath)
 void TexturePacks::DrawSprites(const std::vector<render_sprite*>& sprites, const std::vector<render_sprite*>& balls,
                                int offsetX, int offsetY)
 {
-	auto skin = ballSkins.find(options::Options.BallSkin.V);
+	auto skin = ballSkins.find(options::Options.TexturePackId.V == "Neon" ?
+	                            options::Options.NeonSkin.V : options::Options.BallSkin.V);
 	if (options::Options.HighContrastBall && contrastBall.Colors.empty())
 	{
 		for (int y = 0; y < 64; ++y)
@@ -567,6 +602,29 @@ void TexturePacks::DrawSprites(const std::vector<render_sprite*>& sprites, const
 	}
 }
 
+bool TexturePacks::Theme(const std::string& id)
+{
+	auto& settings = options::Options;
+	if (id == "neon" && !pb::FullTiltMode)
+	{
+		auto previous = settings.TexturePackId.V;
+		Select("Neon");
+		if (!lastError.empty())
+			return false;
+		if (previous != "Neon")
+			settings.BeforeNeon.V = previous;
+	}
+	else if (settings.TexturePackId.V == "Neon")
+	{
+		Select(settings.BeforeNeon.V);
+		if (!lastError.empty())
+			Select("");
+		settings.BeforeNeon.V.clear();
+	}
+	settings.TableThemeId.V = id;
+	return true;
+}
+
 void TexturePacks::Menu()
 {
 	BallMenu();
@@ -579,7 +637,10 @@ void TexturePacks::Menu()
 	{
 		ImGui::PushID(pack.first.c_str());
 		if (ImGui::MenuItem(pack.second.Name.c_str(), nullptr, selected == pack.first))
-			Select(pack.first);
+		{
+			if (pack.first == "Neon") Theme("neon");
+			else Select(pack.first);
+		}
 		ImGui::PopID();
 	}
 	ImGui::Separator();

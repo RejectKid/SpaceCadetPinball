@@ -291,7 +291,9 @@ struct optionsStruct
 	BoolOption HideCursor;
 	StringOption TableThemeId;
 	StringOption TexturePackId;
+	StringOption BeforeNeon;
 	StringOption BallSkin;
+	StringOption NeonSkin;
 	StringOption RewardPalette;
 	BoolOption BallTrails;
 	BoolOption BumperSparks;

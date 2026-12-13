@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "Neon Overdrive",
+  "author": "Neon Overdrive contributors",
+  "license": "CC0-1.0",
+  "dataSets": [
+    "PINBALL.DAT"
+  ],
+  "textures": {
+    "a_bump1": [
+      "coil-25-26-0-0.png",
+      "coil-25-24-0-1.png",
+      "coil-25-26-1-0.png",
+      "coil-25-24-1-1.png",
+      "coil-25-26-2-0.png",
+      "coil-25-24-2-1.png",
+      "coil-25-26-3-0.png",
+      "coil-25-24-3-1.png"
+    ],
+    "a_bump2": [
+      "coil-24-24-0-0.png",
+      "coil-24-22-0-1.png",
+      "coil-24-24-1-0.png",
+      "coil-24-22-1-1.png",
+      "coil-24-24-2-0.png",
+      "coil-24-22-2-1.png",
+      "coil-24-24-3-0.png",
+      "coil-24-22-3-1.png"
+    ],
+    "a_bump3": [
+      "coil-24-25-0-0.png",
+      "coil-24-23-0-1.png",
+      "coil-24-25-1-0.png",
+      "coil-24-23-1-1.png",
+      "coil-24-25-2-0.png",
+      "coil-24-23-2-1.png",
+      "coil-24-25-3-0.png",
+      "coil-24-23-3-1.png"
+    ],
+    "a_bump4": [
+      "coil-23-24-0-0.png",
+      "coil-22-21-0-1.png",
+      "coil-23-24-1-0.png",
+      "coil-22-21-1-1.png",
+      "coil-23-24-2-0.png",
+      "coil-22-21-2-1.png",
+      "coil-23-24-3-0.png",
+      "coil-22-21-3-1.png"
+    ],
+    "a_bump5": [
+      "coil-20-20-0-0.png",
+      "coil-20-19-0-1.png",
+      "coil-20-20-1-0.png",
+      "coil-20-19-1-1.png",
+      "coil-20-20-2-0.png",
+      "coil-20-19-2-1.png",
+      "coil-20-20-3-0.png",
+      "coil-20-19-3-1.png"
+    ],
+    "a_bump6": [
+      "coil-21-20-0-0.png",
+      "coil-20-18-0-1.png",
+      "coil-21-20-1-0.png",
+      "coil-20-18-1-1.png",
+      "coil-21-20-2-0.png",
+      "coil-20-18-2-1.png",
+      "coil-21-20-3-0.png",
+      "coil-20-18-3-1.png"
+    ],
+    "a_bump7": [
+      "coil-21-21-0-0.png",
+      "coil-20-19-0-1.png",
+      "coil-21-21-1-0.png",
+      "coil-20-19-1-1.png",
+      "coil-21-21-2-0.png",
+      "coil-20-19-2-1.png",
+      "coil-21-21-3-0.png",
+      "coil-20-19-3-1.png"
+    ],
+    "a_flip1": [
+      "blade-1-0.png",
+      "blade-1-1.png",
+      "blade-1-2.png",
+      "blade-1-3.png",
+      "blade-1-4.png",
+      "blade-1-5.png",
+      "blade-1-6.png",
+      "blade-1-7.png"
+    ],
+    "a_flip2": [
+      "blade-2-0.png",
+      "blade-2-1.png",
+      "blade-2-2.png",
+      "blade-2-3.png",
+      "blade-2-4.png",
+      "blade-2-5.png",
+      "blade-2-6.png",
+      "blade-2-7.png"
+    ]
+  },
+  "ballSkins": {
+    "Flux": "flux.png"
+  },
+  "sounds": {
+    "SOUND12.WAV": "coil.wav",
+    "SOUND104.WAV": "strike.wav",
+    "SOUND105.WAV": "return.wav",
+    "SOUND62.WAV": "charge.wav",
+    "SOUND4.WAV": "feed.wav",
+    "SOUND22.WAV": "launch.wav"
+  },
+  "music": "night-run.wav"
+}

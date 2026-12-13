@@ -24,7 +24,7 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 - [x] Add a live Table Theme picker under Options with persisted selection and Classic fallback.
 - [x] Verify Neon Overdrive and Deep Space color previews and a lossless return to Classic on a test texture.
 - [x] Handle missing files, invalid dimensions and incompatible packs with a clear message and a working fallback. Reject paths outside the theme folder.
-- [ ] Complete Neon Overdrive with original artwork, lighting, scoreboard, sound effects and music.
+- [x] Complete Neon Overdrive with original artwork, lighting, scoreboard, sound effects and music.
 - [ ] Play a full game in each theme, restart and verify the selection persists. Check that switching themes preserves scores and controls.
 
 ## 3. Finish the 3.0 presentation
@@ -35,9 +35,13 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 - [x] Support 1× through 4× custom sprite artwork with native-size filtering and depth masking.
 - [x] Add original 4× artwork for all eight frames on both Pulse flippers.
 - [x] Add five selectable ball skins with previews and saved selection. Verify all seven perspective sizes and occlusion.
-- [ ] Build a main menu with keyboard and controller navigation, remappable inputs and independent audio levels.
+- [x] Build a main menu with keyboard and controller navigation, remappable inputs and independent audio levels.
 - [x] Compare offscreen rendering times with trails, glow and sparks on and off.
 - [ ] Check input response and presented frame times during live play.
+
+### Neon and menu checks
+
+Windows x64 with PINBALL.DAT loaded 56 bumper frames, 16 flipper frames, Flux, the new score display, six WAV overrides and a 32-second Night Run loop. SDL_mixer switched from WAV to MIDI and back with a score of 987654 unchanged. An SDL virtual controller exercised left stick, D-pad, A, B, Start and Back through the event loop. Separate input checks covered keyboard navigation, rebinding and the two mixer levels. Hardware controller feel and speaker playback remain manual checks.
 
 ### Rendering check
 

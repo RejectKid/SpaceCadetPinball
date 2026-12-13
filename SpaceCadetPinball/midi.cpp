@@ -31,6 +31,20 @@ int ToVariableLen(uint32_t value, uint32_t& dst)
 	return count;
 }
 
+// TexturePacks owns the stream and its backing storage.
+static Mix_Music* themeMusic = nullptr;
+
+void midi::SetThemeMusic(Mix_Music* music)
+{
+	if (themeMusic == music)
+		return;
+	auto current = get_active_track();
+	StopPlayback();
+	themeMusic = music;
+	if (current != MidiTracks::None)
+		play_track(current, true);
+}
+
 void midi::music_play()
 {
 	if (!IsPlaying)
@@ -92,6 +106,8 @@ int midi::music_init(bool mixOpen, int volume)
 void midi::music_shutdown()
 {
 	music_stop();
+	themeMusic = nullptr;
+	NextTrack = MidiTracks::None;
 
 	for (auto midi : LoadedTracks)
 	{
@@ -178,7 +194,7 @@ Mix_Music* midi::load_track_sub(std::string fileName, bool isMidi)
 
 bool midi::play_track(MidiTracks track, bool replay)
 {
-	auto midi = TrackToMidi(track);
+	auto midi = themeMusic && track != MidiTracks::None ? themeMusic : TrackToMidi(track);
 	if (!midi || (!replay && active_track == track))
 		return false;
 

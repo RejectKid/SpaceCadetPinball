@@ -84,6 +84,11 @@ namespace
 	}
 }
 
+bool Arcade::CanFinishEndless()
+{
+	return run.mode == Mode::Endless && run.started && !run.finished;
+}
+
 void Arcade::FinishEndless()
 {
 	if (run.mode == Mode::Endless)
@@ -112,6 +117,11 @@ void Arcade::LoadRecords(const char* path)
 			Records::ImportBest(mode, score);
 	}
 	Achievements::Refresh();
+}
+
+Arcade::Mode Arcade::Selected()
+{
+	return selected;
 }
 
 void Arcade::Start(Mode mode)

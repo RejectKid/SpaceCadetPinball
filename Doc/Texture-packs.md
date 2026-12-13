@@ -4,6 +4,14 @@ With PINBALL.DAT, select **Options → Table Theme → Textures and Sounds → P
 
 Enlarge the window to see Pulse's 4× flippers. With Pulse active, open **Options → Table Theme → Ball Skin** to preview Aurora, Ember, Ion, Nova and Solar. Choose **Table default** to use the current pack's ball frames. The game remembers the skin by name and uses the table default when that name is unavailable.
 
+## Neon Overdrive
+
+Select **Theme > Neon Overdrive** from the start screen with the Windows table. This loads the Neon folder, a cyan and magenta palette, a seven-segment score display, 4× coils and flippers, a Flux ball and six sounds. Enable **Audio > Music** to hear Night Run. Music starts with play. Switching away restores the previous pack if available. Choose **Options > Table Theme > Ball Skin > Table default** to disable Flux. Full Tilt uses the color preview only.
+
+The optional manifest field `"music": "night-run.wav"` selects a looping WAV in the pack folder. The 8 MiB file limit applies. Keep the loop seamless. Music uses its own volume setting and follows the game's pause and resume behavior. A pack without music uses the table soundtrack. Pulse and Neon include generated media.json caches in Windows builds.
+
+The Neon artwork and audio are original CC0 assets. To regenerate them from the source tree run `python Doc/Neon.py` with NumPy and Pillow installed. The script replaces the generated files in Themes/Neon. Rebuild the executable and regenerate the cache after changing media.
+
 ## Table effects
 
 Open **Options → Table Effects** to toggle trails, bumper sparks, lighting, floating scores and screen shake. Shake starts off. Reduced motion suppresses trails, bursts, moving scores and shake while preserving the individual settings. High contrast temporarily replaces the selected skin with a yellow ball outlined in black and white. These settings also work with the original textures.

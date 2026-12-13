@@ -6,6 +6,7 @@ namespace Arcade
 	bool Active();
 	bool Unlimited();
 	void LoadRecords(const char* path);
+	Mode Selected();
 	void Start(Mode mode);
 	void Replay(bool demo);
 	void Fed();
@@ -14,6 +15,7 @@ namespace Arcade
 	void Advance(float ms);
 	void AfterFrame();
 	void GameOver();
+	bool CanFinishEndless();
 	void FinishEndless();
 	void Launched();
 	void Menu();

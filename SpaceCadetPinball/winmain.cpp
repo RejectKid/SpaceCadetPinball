@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Achievements.h"
 #include "Arcade.h"
+#include "FrontEnd.h"
 #include "TableEffects.h"
 #include "TableTheme.h"
 #include "TexturePacks.h"
@@ -268,7 +269,10 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		if (strstr(lpCmdLine, "-demo"))
 			pb::toggle_demo();
 		else
+		{
 			pb::replay_level(false);
+			FrontEnd::Open(true);
+		}
 
 		MainLoop();
 
@@ -391,7 +395,8 @@ void winmain::MainLoop()
 				// Alternative clear hack, clear might fail on some systems
 				// Todo: remove original clear, if save for all platforms
 				SDL_RenderFillRect(Renderer, nullptr);
-				render::PresentVScreen();
+				if (!FrontEnd::Visible())
+					render::PresentVScreen();
 
 				ImGui::Render();
 				ImGui_Render_RenderDrawData(ImGui::GetDrawData());
@@ -462,6 +467,12 @@ void winmain::MainLoop()
 
 void winmain::RenderUi()
 {
+	if (FrontEnd::Visible())
+	{
+		FrontEnd::Draw();
+		return;
+	}
+	FrontEnd::Scoreboard();
 	Achievements::Window();
 	// Transparent menu bar with a button for preventing menu lockout.
 	ImGui::PushStyleColor(ImGuiCol_MenuBarBg, ImVec4{});
@@ -498,6 +509,8 @@ void winmain::RenderUi()
 
 		if (ImGui::BeginMenu(pb::get_rc_string(Msg::Menu1_Game)))
 		{
+			if (ImGui::MenuItem("Main menu", "Esc / Back"))
+				FrontEnd::Open(false);
 			ImGuiMenuItemWShortcut(GameBindings::NewGame);
 			Arcade::Menu();
 			Achievements::Menu();
@@ -611,7 +624,7 @@ void winmain::RenderUi()
 				for (const auto& theme : TableThemes)
 				{
 					if (ImGui::MenuItem(theme.Name, nullptr, Options.TableThemeId.V == theme.Id))
-						Options.TableThemeId.V = theme.Id;
+						TexturePacks::Theme(theme.Id);
 				}
 				ImGui::EndMenu();
 			}
@@ -863,6 +876,8 @@ void winmain::RenderUi()
 
 int winmain::event_handler(const SDL_Event* event)
 {
+	if (FrontEnd::Event(*event))
+		return 1;
 	auto inputDown = false;
 	switch (event->type)
 	{
