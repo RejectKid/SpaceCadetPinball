@@ -290,4 +290,5 @@ struct optionsStruct
 	StringOption Language;
 	BoolOption HideCursor;
 	StringOption TableThemeId;
+	StringOption TexturePackId;
 };

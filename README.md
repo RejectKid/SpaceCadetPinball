@@ -55,7 +55,9 @@ Platforms covered by this project: desktop Windows, Linux and macOS.
 
 ## Compiling
 
-Project uses `C++11` and depends on `SDL2` libs.
+This fork requires C++17, SDL2 and SDL2_mixer. CMake uses an installed nlohmann_json 3.11 or newer, or downloads the checksum-pinned 3.12.0 header during configuration.
+
+See the [Windows build guide](Doc/Windows-build.md) and [texture pack guide](Doc/Texture-packs.md).
 
 ### On Windows
 

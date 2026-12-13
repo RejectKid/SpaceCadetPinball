@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "name": "Pulse",
+  "author": "Pulse contributors",
+  "license": "CC0-1.0",
+  "dataSets": [
+    "PINBALL.DAT"
+  ],
+  "textures": {
+    "a_bump1": [
+      "halo-25x26-0.bmp",
+      "halo-25x24-0-flash.bmp",
+      "halo-25x26-1.bmp",
+      "halo-25x24-1-flash.bmp",
+      "halo-25x26-2.bmp",
+      "halo-25x24-2-flash.bmp",
+      "halo-25x26-3.bmp",
+      "halo-25x24-3-flash.bmp"
+    ],
+    "a_bump2": [
+      "halo-24x24-0.bmp",
+      "halo-24x22-0-flash.bmp",
+      "halo-24x24-1.bmp",
+      "halo-24x22-1-flash.bmp",
+      "halo-24x24-2.bmp",
+      "halo-24x22-2-flash.bmp",
+      "halo-24x24-3.bmp",
+      "halo-24x22-3-flash.bmp"
+    ],
+    "a_bump3": [
+      "halo-24x25-0.bmp",
+      "halo-24x23-0-flash.bmp",
+      "halo-24x25-1.bmp",
+      "halo-24x23-1-flash.bmp",
+      "halo-24x25-2.bmp",
+      "halo-24x23-2-flash.bmp",
+      "halo-24x25-3.bmp",
+      "halo-24x23-3-flash.bmp"
+    ],
+    "a_bump4": [
+      "halo-23x24-0.bmp",
+      "halo-22x21-0-flash.bmp",
+      "halo-23x24-1.bmp",
+      "halo-22x21-1-flash.bmp",
+      "halo-23x24-2.bmp",
+      "halo-22x21-2-flash.bmp",
+      "halo-23x24-3.bmp",
+      "halo-22x21-3-flash.bmp"
+    ],
+    "a_bump5": [
+      "halo-20x20-0.bmp",
+      "halo-20x19-0-flash.bmp",
+      "halo-20x20-1.bmp",
+      "halo-20x19-1-flash.bmp",
+      "halo-20x20-2.bmp",
+      "halo-20x19-2-flash.bmp",
+      "halo-20x20-3.bmp",
+      "halo-20x19-3-flash.bmp"
+    ],
+    "a_bump6": [
+      "halo-21x20-0.bmp",
+      "halo-20x18-0-flash.bmp",
+      "halo-21x20-1.bmp",
+      "halo-20x18-1-flash.bmp",
+      "halo-21x20-2.bmp",
+      "halo-20x18-2-flash.bmp",
+      "halo-21x20-3.bmp",
+      "halo-20x18-3-flash.bmp"
+    ],
+    "a_bump7": [
+      "halo-21x21-0.bmp",
+      "halo-20x19-0-flash.bmp",
+      "halo-21x21-1.bmp",
+      "halo-20x19-1-flash.bmp",
+      "halo-21x21-2.bmp",
+      "halo-20x19-2-flash.bmp",
+      "halo-21x21-3.bmp",
+      "halo-20x19-3-flash.bmp"
+    ]
+  }
+}

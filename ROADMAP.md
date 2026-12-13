@@ -8,17 +8,20 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 - [x] Smoke-test the published Windows x64 build with locally supplied data.
 - [x] Build the Windows x64 baseline from source and record [versions and build steps](Doc/Windows-build.md).
 - [x] Keep the source build in bin/Release and verify it starts with local game data alongside the executable.
-- [ ] Repeat the documented build and data setup from a clean checkout.
+- [x] Compile and launch the Windows x64 game with local data from a clean checkout.
+- [ ] Investigate BMP read failures in the separate build/verify-pack checkout. Pulse loads in the primary bin/Release build.
 - [ ] Check launch, flippers, scoring, drain, pause, audio and score persistence. Record frame times at 1080p and 4K for comparison.
 
 ## 2. Make one theme playable
 
-- [ ] Trace how pb.cpp, GroupData.cpp and render.cpp associate bitmaps, depth maps and collision geometry.
-- [ ] Define a versioned theme.json with a name, author, license, supported data sets and optional graphics and sound overrides.
-- [ ] Load a single original bumper graphic and hit sound. Check sprite alignment, depth and collision timing at each supported resolution.
+- [x] Trace how pb.cpp, GroupData.cpp and render.cpp associate bitmaps, depth maps and collision geometry.
+- [x] Define [theme.json v1](Doc/Texture-packs.md) with name, author, license, compatible data sets and sprite overrides.
+- [x] Load the Pulse sample for all seven Windows bumpers and verify live texture restoration.
+- [ ] Extend the manifest with optional sound overrides.
+- [ ] Pair an original bumper graphic with a custom hit sound. Check sprite alignment, depth and collision timing at each supported resolution.
 - [x] Add a live Table Theme picker under Options with persisted selection and Classic fallback.
 - [x] Verify Neon Overdrive and Deep Space color previews and a lossless return to Classic on a test texture.
-- [ ] Handle missing files, invalid dimensions and incompatible packs with a clear message and a working fallback. Reject paths outside the theme folder.
+- [x] Handle missing files, invalid dimensions and incompatible packs with a clear message and a working fallback. Reject paths outside the theme folder.
 - [ ] Complete Neon Overdrive with original artwork, lighting, scoreboard, sound effects and music.
 - [ ] Play a full game in each theme, restart and verify the selection persists. Check that switching themes preserves scores and controls.
 

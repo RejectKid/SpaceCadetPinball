@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "TableTheme.h"
+#include "TexturePacks.h"
 #include "winmain.h"
 
 #include "control.h"
@@ -241,6 +242,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 			return 1;
 		}
 
+		TexturePacks::Load(basePath);
 		fullscrn::init();
 
 		pb::reset_table();
@@ -269,6 +271,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		options::uninit();
 		midi::music_shutdown();
 		Sound::Close();
+		TexturePacks::Clear();
 		pb::uninit();
 
 		ImGui_Render_Shutdown();
@@ -594,6 +597,8 @@ void winmain::RenderUi()
 
 			if (ImGui::BeginMenu("Table Theme"))
 			{
+				TexturePacks::Menu();
+				ImGui::Separator();
 				for (const auto& theme : TableThemes)
 				{
 					if (ImGui::MenuItem(theme.Name, nullptr, Options.TableThemeId.V == theme.Id))

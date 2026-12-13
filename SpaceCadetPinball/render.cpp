@@ -142,6 +142,15 @@ void render::recreate_screen_texture()
 	vscreen->CreateTexture(options::Options.LinearFiltering ? "linear" : "nearest", SDL_TEXTUREACCESS_STREAMING);
 }
 
+void render::invalidate_bitmap(const gdrv_bitmap8* bitmap)
+{
+	for (auto sprite : sprite_list)
+	{
+		if (sprite->Bmp == bitmap)
+			sprite->DirtyFlag = true;
+	}
+}
+
 void render::update()
 {
 	unpaint_balls();

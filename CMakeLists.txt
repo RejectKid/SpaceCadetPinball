@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.0...3.5)
 project(SpaceCadetPinball)
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/bin)
@@ -55,6 +56,8 @@ set(SOURCE_FILES
         SpaceCadetPinball/gdrv.cpp
         SpaceCadetPinball/gdrv.h
         SpaceCadetPinball/TableTheme.h
+        SpaceCadetPinball/TexturePacks.h
+        SpaceCadetPinball/TexturePacks.cpp
         SpaceCadetPinball/GroupData.cpp
         SpaceCadetPinball/GroupData.h
         SpaceCadetPinball/high_score.cpp
@@ -196,6 +199,24 @@ if(WIN32)
 endif(WIN32)
 
 add_executable(SpaceCadetPinball ${SOURCE_FILES})
+
+find_package(nlohmann_json 3.11 QUIET)
+if(TARGET nlohmann_json::nlohmann_json)
+    target_link_libraries(SpaceCadetPinball nlohmann_json::nlohmann_json)
+else()
+    set(JSON_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/third_party")
+    file(DOWNLOAD
+        "https://raw.githubusercontent.com/nlohmann/json/v3.12.0/single_include/nlohmann/json.hpp"
+        "${JSON_INCLUDE_DIR}/nlohmann/json.hpp"
+        EXPECTED_HASH SHA256=aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63
+        TLS_VERIFY ON)
+    target_include_directories(SpaceCadetPinball PRIVATE "${JSON_INCLUDE_DIR}")
+endif()
+
+add_custom_command(TARGET SpaceCadetPinball POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/Themes/Pulse"
+        "$<TARGET_FILE_DIR:SpaceCadetPinball>/Themes/Pulse")
 
 # Skip pch on foreign code
 set_source_files_properties(

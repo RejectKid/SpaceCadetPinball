@@ -9,6 +9,8 @@ Extract the Visual C++ development archives into the directories below. Each dir
 - [SDL2 2.32.10](https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-devel-2.32.10-VC.zip) goes in Libs/SDL2.
 - [SDL2_mixer 2.8.2](https://github.com/libsdl-org/SDL_mixer/releases/download/release-2.8.2/SDL2_mixer-devel-2.8.2-VC.zip) goes in Libs/SDL2_mixer.
 
+Use a C++17 compiler. The first configuration needs internet access for the pinned JSON header unless nlohmann_json 3.11 or newer is installed.
+
 ## Build and run
 
     cmake -S . -B build/dev -G "Visual Studio 18 2026" -A x64 -DCMAKE_WIN32_EXECUTABLE=ON
@@ -25,6 +27,8 @@ Launch the source build from the repository root.
 Rebuild with the second CMake command after closing the game. The build copies both runtime DLLs. Git ignores bin, build and Libs.
 
 ## Theme preview
+
+For custom sprites, see the [texture pack guide](Texture-packs.md).
 
 Open **Options → Table Theme** and select **Neon Overdrive** or **Deep Space**. Both apply color accents during texture upload. Choose **Classic** to restore the original colors. The selection saves on normal exit. Unknown theme IDs fall back to Classic.
 

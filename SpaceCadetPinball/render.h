@@ -46,6 +46,7 @@ public:
 	static void uninit();
 	static void recreate_screen_texture();
 	static void update();
+	static void invalidate_bitmap(const gdrv_bitmap8* bitmap);
 	static void AddSprite(render_sprite& sprite);
 	static void RemoveSprite(render_sprite& sprite);
 	static void set_background_zmap(zmap_header_type* zMap, int offsetX, int offsetY);

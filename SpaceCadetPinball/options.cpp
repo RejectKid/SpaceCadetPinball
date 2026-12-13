@@ -154,6 +154,7 @@ optionsStruct options::Options
 	{"Language", translations::GetCurrentLanguage()->ShortName},
 	{"Hide Cursor", false},
 	{"Table Theme", "classic"},
+	{"Texture Pack", ""},
 };
 
 void options::InitPrimary()
