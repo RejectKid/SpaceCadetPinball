@@ -25,6 +25,7 @@ struct render_sprite
 	std::vector<render_sprite*>* OccludedSprites;
 	rectangle_type BoundingRect{};
 	bool DirtyFlag{};
+	bool IsLamp{};
 
 	render_sprite(VisualTypes visualType, gdrv_bitmap8* bmp, zmap_header_type* zMap,
 	              int xPosition, int yPosition, rectangle_type* boundingRect);

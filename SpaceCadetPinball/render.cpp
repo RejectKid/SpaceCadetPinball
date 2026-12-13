@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "TableEffects.h"
 #include "render.h"
 #include "TexturePacks.h"
 
@@ -129,6 +130,7 @@ void render::init(gdrv_bitmap8* bmp, int width, int height)
 
 void render::uninit()
 {
+	TableEffects::Shutdown();
 	delete vscreen;
 	delete zscreen;
 
@@ -215,6 +217,7 @@ void render::update()
 	}
 
 	paint_balls();
+	TableEffects::Update(ball_list);
 }
 
 void render::AddSprite(render_sprite& sprite)
@@ -468,9 +471,11 @@ void render::SpriteViewer(bool* show)
 
 void render::PresentVScreen()
 {
+	int drawX = offset_x, drawY = offset_y;
+	TableEffects::Shake(drawX, drawY);
 	vscreen->BlitToTexture(options::Options.TableThemeId.V);
 
-	if (offset_x == 0 && offset_y == 0)
+	if (drawX == 0 && drawY == 0)
 	{
 		SDL_RenderCopy(winmain::Renderer, vscreen->Texture, nullptr, &DestinationRect);
 	}
@@ -494,8 +499,8 @@ void render::PresentVScreen()
 		auto dstSeparationX = DestinationRect.w * tableWidthCoef;
 		auto dstBoardRect = SDL_FRect
 		{
-			DestinationRect.x + offset_x * fullscrn::ScaleX,
-			DestinationRect.y + offset_y * fullscrn::ScaleY,
+			DestinationRect.x + drawX * fullscrn::ScaleX,
+			DestinationRect.y + drawY * fullscrn::ScaleY,
 			dstSeparationX, static_cast<float>(DestinationRect.h)
 		};
 		auto dstSidebarRect = SDL_FRect
@@ -510,12 +515,12 @@ void render::PresentVScreen()
 		// SDL_RenderCopy cannot express sub pixel offset.
 		// Vscreen shift is required for that.
 		auto dstSeparationX = static_cast<int>(DestinationRect.w * tableWidthCoef);
-		auto scaledOffX = static_cast<int>(round(offset_x * fullscrn::ScaleX));
-		if (offset_x != 0 && scaledOffX == 0)
-			scaledOffX = Sign(offset_x);
-		auto scaledOffY = static_cast<int>(round(offset_y * fullscrn::ScaleY));
-		if (offset_y != 0 && scaledOffX == 0)
-			scaledOffY = Sign(offset_y);
+		auto scaledOffX = static_cast<int>(round(drawX * fullscrn::ScaleX));
+		if (drawX != 0 && scaledOffX == 0)
+			scaledOffX = Sign(drawX);
+		auto scaledOffY = static_cast<int>(round(drawY * fullscrn::ScaleY));
+		if (drawY != 0 && scaledOffX == 0)
+			scaledOffY = Sign(drawY);
 
 		auto dstBoardRect = SDL_Rect
 		{
@@ -533,7 +538,8 @@ void render::PresentVScreen()
 #endif
 	}
 
-	TexturePacks::DrawSprites(sprite_list, ball_list, offset_x, offset_y);
+	TableEffects::Draw(sprite_list, drawX, drawY);
+	TexturePacks::DrawSprites(sprite_list, ball_list, drawX, drawY);
 	if (options::Options.DebugOverlay)
 	{
 		DebugOverlay::DrawOverlay();

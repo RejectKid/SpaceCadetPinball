@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "TableEffects.h"
 #include "TableTheme.h"
 #include "TexturePacks.h"
 #include "winmain.h"
@@ -595,6 +596,7 @@ void winmain::RenderUi()
 				ImGui::EndMenu();
 			}
 
+			TableEffects::Menu();
 			if (ImGui::BeginMenu("Table Theme"))
 			{
 				TexturePacks::Menu();

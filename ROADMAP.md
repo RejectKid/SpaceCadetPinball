@@ -30,12 +30,24 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 ## 3. Finish the 3.0 presentation
 
 - [ ] Support sharp 1080p, 1440p and 4K output. Check ultrawide layouts for stretching and clipping.
-- [ ] Add optional glow, sparks, trails and screen shake. Include reduced motion and a high-contrast ball.
+- [x] Add optional glow, sparks, trails and screen shake. Include reduced motion and a high-contrast ball.
+- [x] Show floating bumper scores using the points awarded after multipliers.
 - [x] Support 1× through 4× custom sprite artwork with native-size filtering and depth masking.
 - [x] Add original 4× artwork for all eight frames on both Pulse flippers.
 - [x] Add five selectable ball skins with previews and saved selection. Verify all seven perspective sizes and occlusion.
 - [ ] Build a main menu with keyboard and controller navigation, remappable inputs and independent audio levels.
-- [ ] Compare frame times and input response against the baseline with effects on and off.
+- [x] Compare offscreen rendering times with trails, glow and sparks on and off.
+- [ ] Check input response and presented frame times during live play.
+
+### Rendering check
+
+Pulse on Windows x64 with SDL Direct3D, a moving ball and repeated bumper hits. Each run sampled 72 offscreen frames after 12 warm-up frames. Measurements include the playfield redraw and a one-pixel GPU readback. The display, menus, score popups and input latency are outside this measurement.
+
+| Output | Median off | Median on | 95th percentile on |
+| --- | ---: | ---: | ---: |
+| 1920×1080 | 3.74 ms | 3.93 ms | 5.47 ms |
+| 2560×1440 | 6.14 ms | 6.50 ms | 7.96 ms |
+| 3840×2160 | 12.33 ms | 12.38 ms | 14.47 ms |
 
 ## 4. Add modes and progression
 

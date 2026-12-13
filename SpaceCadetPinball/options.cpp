@@ -156,6 +156,13 @@ optionsStruct options::Options
 	{"Table Theme", "classic"},
 	{"Texture Pack", ""},
 	{"Ball Skin", ""},
+	{"Ball trails", true},
+	{"Bumper sparks", true},
+	{"Dynamic glow", true},
+	{"Screen shake", false},
+	{"Bumper scores", true},
+	{"Reduced motion", false},
+	{"High contrast ball", false},
 };
 
 void options::InitPrimary()

@@ -54,6 +54,7 @@ namespace
 	using Skins = std::map<std::string, Artwork>;
 	Frames highResolution;
 	Skins ballSkins;
+	Artwork contrastBall{64, 64, {}};
 	using Replacements = std::map<gdrv_bitmap8*, Pixels>;
 	std::map<std::string, Pack> packs;
 	std::vector<std::string> errors;
@@ -472,6 +473,7 @@ Mix_Chunk* TexturePacks::SoundForGroup(int groupIndex, Mix_Chunk* original)
 
 void TexturePacks::Clear()
 {
+	contrastBall.Overlay.reset();
 	activeSounds.clear();
 	highResolution.clear();
 	ballSkins.clear();
@@ -528,6 +530,19 @@ void TexturePacks::DrawSprites(const std::vector<render_sprite*>& sprites, const
                                int offsetX, int offsetY)
 {
 	auto skin = ballSkins.find(options::Options.BallSkin.V);
+	if (options::Options.HighContrastBall && contrastBall.Colors.empty())
+	{
+		for (int y = 0; y < 64; ++y)
+		{
+			for (int x = 0; x < 64; ++x)
+			{
+				float dx = x - 31.5f, dy = y - 31.5f;
+				float radius = std::sqrt(dx * dx + dy * dy);
+				contrastBall.Colors.push_back(radius < 23 ? ColorRgba{255, 250, 42, 255} :
+				                              radius < 30 ? ColorRgba::Black() : ColorRgba::White());
+			}
+		}
+	}
 	const bool enlarged = render::DestinationRect.w > render::vscreen->Width ||
 	                      render::DestinationRect.h > render::vscreen->Height;
 	auto drawFrame = [&](const render_sprite* sprite) {
@@ -543,7 +558,9 @@ void TexturePacks::DrawSprites(const std::vector<render_sprite*>& sprites, const
 	{
 		if (!ball->Bmp)
 			continue;
-		if (skin != ballSkins.end())
+		if (options::Options.HighContrastBall)
+			DrawArtwork(contrastBall, *ball, offsetX, offsetY);
+		else if (skin != ballSkins.end())
 			DrawArtwork(skin->second, *ball, offsetX, offsetY);
 		else if (enlarged)
 			drawFrame(ball);

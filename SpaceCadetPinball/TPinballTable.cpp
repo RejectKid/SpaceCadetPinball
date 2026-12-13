@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "TableEffects.h"
 #include "TPinballTable.h"
 
 
@@ -380,6 +381,7 @@ int TPinballTable::Message(MessageCode code, float value)
 			Demo->Message(MessageCode::NewGame, 0.0);
 		break;
 	case MessageCode::NewGame:
+		TableEffects::Reset();
 		if (EndGameTimeoutTimer)
 		{
 			timer::kill(EndGameTimeoutTimer);
@@ -561,6 +563,7 @@ int TPinballTable::Message(MessageCode code, float value)
 		EndGameTimeoutTimer = timer::set(3.0, this, EndGame_timeout);
 		break;
 	case MessageCode::Reset:
+		TableEffects::Reset();
 		for (auto component : ComponentList)
 		{
 			component->Message(MessageCode::Reset, 0);

@@ -4,6 +4,10 @@ With PINBALL.DAT, select **Options → Table Theme → Textures and Sounds → P
 
 Enlarge the window to see Pulse's 4× flippers. With Pulse active, open **Options → Table Theme → Ball Skin** to preview Aurora, Ember, Ion, Nova and Solar. Choose **Table default** to use the current pack's ball frames. The game remembers the skin by name and uses the table default when that name is unavailable.
 
+## Table effects
+
+Open **Options → Table Effects** to toggle trails, bumper sparks, lighting, floating scores and screen shake. Shake starts off. Reduced motion suppresses trails, bursts, moving scores and shake while preserving the individual settings. High contrast temporarily replaces the selected skin with a yellow ball outlined in black and white. These settings also work with the original textures.
+
 ## Create a pack
 
 Create a folder beside Pulse under the executable's Themes directory. Its name becomes the saved pack ID. Save a UTF-8 theme.json and the referenced media directly in that folder. Select **Reload packs**, then select the pack. After edits, **Reload packs** refreshes the active pack. The game saves the selection on normal exit.

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "TableEffects.h"
 #include "control.h"
 
 #include "midi.h"
@@ -1258,7 +1259,9 @@ void control::BumperControl(MessageCode code, TPinballComponent* caller)
 {
 	if (code == MessageCode::ControlCollision)
 	{
-		TableG->AddScore(caller->get_scoring(static_cast<TBumper*>(caller)->BmpIndex));
+		const auto points = TableG->AddScore(caller->get_scoring(static_cast<TBumper*>(caller)->BmpIndex));
+		if (caller->RenderSprite)
+			TableEffects::Hit(*caller->RenderSprite, points);
 	}
 }
 
