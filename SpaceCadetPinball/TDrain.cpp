@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Arcade.h"
 #include "TDrain.h"
 
 
@@ -30,6 +31,7 @@ int TDrain::Message(MessageCode code, float value)
 
 void TDrain::Collision(TBall* ball, vector2* nextPosition, vector2* direction, float distance, TEdgeSegment* edge)
 {
+	Arcade::Drained();
 	ball->Disable();
 	--PinballTable->MultiballCount;
 	if (PinballTable->MultiballCount <= 0)

@@ -421,6 +421,7 @@ int TPinballTable::Message(MessageCode code, float value)
 			CurrentPlayer = 0;
 			CurScoreStruct = plr1Score;
 			CurScore = 0;
+			CurScoreE9 = 0;
 			score::set(plr1Score, 0);
 			ScoreMultiplier = 0;
 

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Arcade.h"
 #include "TPlunger.h"
 
 
@@ -56,6 +57,8 @@ void TPlunger::Collision(TBall* ball, vector2* nextPosition, vector2* direction,
 	}
 	else 
 	{
+		if (Threshold == 0 && Boost > 0)
+			Arcade::Launched();
 		auto boost = RandFloat() * Boost * 0.1f + Boost;
 		maths::basic_collision(ball, nextPosition, direction, Elasticity, Smoothness, Threshold, boost);
 	}
@@ -87,6 +90,7 @@ int TPlunger::Message(MessageCode code, float value)
 				auto ball = PinballTable->AddBall(PinballTable->PlungerPosition);
 				assertm(ball, "Failure to create ball in plunger");
 				PinballTable->MultiballCount++;
+				Arcade::Fed();
 				PinballTable->BallInDrainFlag = 0;
 				pb::tilt_no_more();
 			}
@@ -133,7 +137,8 @@ int TPlunger::Message(MessageCode code, float value)
 			PullbackTimer_ = 0;
 			loader::play_sound(SoundIndexP2, this, "TPlunger3");
 			SpriteSet(0);
-			timer::set(PullbackDelay, this, ReleasedTimer);
+			// Allow a resting ball to reach the plunger across slow collision cycles.
+			timer::set(Arcade::Active() ? 0.05f : PullbackDelay, this, ReleasedTimer);
 		}
 		break;
 	case MessageCode::Reset:

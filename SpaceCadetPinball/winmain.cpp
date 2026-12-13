@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Arcade.h"
 #include "TableEffects.h"
 #include "TableTheme.h"
 #include "TexturePacks.h"
@@ -470,6 +471,7 @@ void winmain::RenderUi()
 			options::toggle(Menu1::Show_Menu);
 			ImGui::FocusWindow(nullptr);
 		}
+		Arcade::Status();
 		ImGui::EndMainMenuBar();
 	}
 	ImGui::PopStyleVar(1);
@@ -494,6 +496,7 @@ void winmain::RenderUi()
 		if (ImGui::BeginMenu(pb::get_rc_string(Msg::Menu1_Game)))
 		{
 			ImGuiMenuItemWShortcut(GameBindings::NewGame);
+			Arcade::Menu();
 			if (ImGui::MenuItem(pb::get_rc_string(Msg::Menu1_Launch_Ball), nullptr, false, LaunchBallEnabled))
 			{
 				end_pause();
@@ -520,7 +523,7 @@ void winmain::RenderUi()
 		{
 			ImGuiMenuItemWShortcut(GameBindings::ToggleMenuDisplay, Options.ShowMenu);
 			ImGuiMenuItemWShortcut(GameBindings::ToggleFullScreen, Options.FullScreen);
-			if (ImGui::BeginMenu(pb::get_rc_string(Msg::Menu1_Select_Players)))
+			if (ImGui::BeginMenu(pb::get_rc_string(Msg::Menu1_Select_Players), !Arcade::Active()))
 			{
 				if (ImGui::MenuItem(pb::get_rc_string(Msg::Menu1_1Player), nullptr, Options.Players == 1))
 				{
@@ -804,6 +807,7 @@ void winmain::RenderUi()
 		if (DispFrameRate && !FpsDetails.empty())
 			if (ImGui::BeginMenu(FpsDetails.c_str()))
 				ImGui::EndMenu();
+		Arcade::Status();
 		ImGui::EndMainMenuBar();
 	}
 

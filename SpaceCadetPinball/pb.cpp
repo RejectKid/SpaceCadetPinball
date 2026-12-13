@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Arcade.h"
 #include "pb.h"
 
 
@@ -262,7 +263,7 @@ void pb::replay_level(bool demoMode)
 	mode_change(GameModes::InGame);
 	if (options::Options.Music)
 		midi::music_play();
-	MainTable->Message(MessageCode::NewGame, static_cast<float>(options::Options.Players));
+	Arcade::Replay(demoMode);
 }
 
 void pb::ballset(float dx, float dy)
@@ -286,6 +287,7 @@ void pb::frame(float dtMilliSec)
 {
 	if (dtMilliSec > 100)
 		dtMilliSec = 100;
+	dtMilliSec = Arcade::LimitFrame(dtMilliSec);
 	if (dtMilliSec <= 0)
 		return;
 
@@ -298,6 +300,7 @@ void pb::frame(float dtMilliSec)
 		}
 	}
 
+	Arcade::Advance(dtMilliSec);
 	float dtSec = dtMilliSec * 0.001f;
 	time_next = time_now + dtSec;
 	timed_frame(dtSec);
@@ -331,6 +334,7 @@ void pb::frame(float dtMilliSec)
 		if (nudge::nudge_count > 1.0f)
 			MainTable->tilt(time_now);
 	}
+	Arcade::AfterFrame();
 }
 
 void pb::timed_frame(float timeDelta)
@@ -659,6 +663,11 @@ void pb::launch_ball()
 
 void pb::end_game()
 {
+	if (Arcade::Active())
+	{
+		Arcade::GameOver();
+		return;
+	}
 	int scores[4]{};
 	int scoreIndex[4]{};
 
@@ -735,7 +744,7 @@ void pb::tilt_no_more()
 
 bool pb::chk_highscore()
 {
-	if (demo_mode)
+	if (Arcade::Active() || demo_mode)
 		return false;
 	for (auto i = 0; i < MainTable->PlayerCount; ++i)
 	{

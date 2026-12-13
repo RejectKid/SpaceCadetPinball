@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Arcade.h"
 #include "TableEffects.h"
 #include "control.h"
 
@@ -2811,8 +2812,9 @@ void control::BallDrainControl(MessageCode code, TPinballComponent* caller)
 				}
 				else
 				{
-					TableG->ChangeBallCount(TableG->BallCount - 1);
-					if (TableG->CurrentPlayer + 1 != TableG->PlayerCount || TableG->BallCount)
+					if (!Arcade::Unlimited())
+						TableG->ChangeBallCount(TableG->BallCount - 1);
+					if (Arcade::Unlimited() || TableG->CurrentPlayer + 1 != TableG->PlayerCount || TableG->BallCount)
 					{
 						TableG->Message(MessageCode::SwitchToNextPlayer, 0.0);
 						lite199->MessageField = 0;

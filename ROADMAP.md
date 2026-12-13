@@ -51,12 +51,22 @@ Pulse on Windows x64 with SDL Direct3D, a moving ball and repeated bumper hits. 
 
 ## 4. Add modes and progression
 
-- [ ] Keep Classic as the scoring reference. Isolate mode rules from rendering and give each competitive mode its own local leaderboard.
-- [ ] Add Endless with automatic replacement balls and session statistics.
-- [ ] Add five-minute Time Attack. Test pause, timeout and scoring at the buzzer.
-- [ ] Prototype Multiball Madness. Test simultaneous drains, replacement balls and game-over handling.
+- [x] Keep Classic as the scoring reference. Isolate mode rules from rendering and give each competitive mode its own local leaderboard.
+- [x] Add Endless with automatic replacement balls and session statistics.
+- [x] Add five-minute Time Attack. Test pause, timeout and scoring at the buzzer.
+- [x] Prototype Multiball Madness. Test simultaneous drains, replacement balls and game-over handling.
 - [ ] Store lifetime stats and personal bests locally. Test migration from existing saves and recovery after interrupted writes.
 - [ ] Define 25 achievements and verify each unlocks once. Add cosmetic rewards and a progress screen.
+
+### Playing the new modes
+
+Choose **Game > Start mode**. F2 restarts the selected mode. A fresh launch starts in Classic. Each new mode uses one player and keeps its own top five under **Game > Mode scores**. Restarting abandons a run. Runs flagged for cheats are unranked.
+
+- **Endless** replaces drained balls. Use **Game > Finish Endless** to record a score. The menu bar shows elapsed time, drains and points.
+- **Time Attack** starts at the first ball feed. Drains cost time and pausing stops the clock. Play freezes at 0:00.
+- **Multiball Madness** starts with three waves. Launch the first ball of each wave to trigger two staggered automatic launches while the lane is clear. Table saves and extra balls still apply.
+
+Windows x64 regression check with the original table and Pulse, using simulated 8 ms frames. Forced six drains with ball saves disabled, checked a score above one billion and excluded a flagged run. Pausing left the clock unchanged. A 100 ms update with 8 ms remaining advanced only 8 ms and preserved the final score. Each multiball wave reached three balls before simultaneous drains. The third drain sequence ended play. Verified the three score keys on disk and a return to Classic with three balls. Full Tilt and extended live sessions still need testing.
 
 ## 5. Prepare a release
 
