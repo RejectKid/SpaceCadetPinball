@@ -6,6 +6,9 @@
   "dataSets": [
     "PINBALL.DAT"
   ],
+  "sounds": {
+    "SOUND12.WAV": "pulse-hit.wav"
+  },
   "textures": {
     "a_bump1": [
       "halo-25x26-0.bmp",
@@ -49,7 +52,7 @@
     ],
     "a_bump5": [
       "halo-20x20-0.bmp",
-      "halo-20x19-0-flash.bmp",
+      "starburst.png",
       "halo-20x20-1.bmp",
       "halo-20x19-1-flash.bmp",
       "halo-20x20-2.bmp",

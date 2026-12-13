@@ -92,6 +92,7 @@ public:
 	static int error(int errorCode, int captionCode);
 	static void default_vsi(visualStruct* visual);
 	static int get_sound_id(int groupIndex);
+	static int find_sound_group(const std::string& name);
 	static void unload();
 	static void loadfrom(DatFile* datFile);
 	static int query_handle(LPCSTR lpString);

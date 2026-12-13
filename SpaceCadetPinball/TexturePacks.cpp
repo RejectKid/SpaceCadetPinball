@@ -7,10 +7,18 @@
 #include "pb.h"
 #include "render.h"
 
+#include <cerrno>
+#include <charconv>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <nlohmann/json.hpp>
+
+#define STBI_ONLY_BMP
+#define STBI_ONLY_PNG
+#define STBI_NO_STDIO
+#define STB_IMAGE_IMPLEMENTATION
+#include <stb_image.h>
 
 namespace
 {
@@ -22,8 +30,12 @@ namespace
 		std::string Name;
 		fs::path Directory;
 		Json Textures;
+		Json Sounds;
 	};
 
+	using Chunk = std::unique_ptr<Mix_Chunk, decltype(&Mix_FreeChunk)>;
+	using Sounds = std::map<int, Chunk>;
+	Sounds activeSounds;
 	using Pixels = std::vector<ColorRgba>;
 	using Replacements = std::map<gdrv_bitmap8*, Pixels>;
 	std::map<std::string, Pack> packs;
@@ -44,37 +56,109 @@ namespace
 		return file;
 	}
 
-	Pixels ReadTexture(const fs::path& path, const gdrv_bitmap8& target)
-	{
-		// Check the dimensions before SDL allocates a surface.
-		using Stream = std::unique_ptr<SDL_RWops, decltype(&SDL_RWclose)>;
-		Stream file(SDL_RWFromFile(path.u8string().c_str(), "rb"), SDL_RWclose);
-		if (!file)
-			throw std::runtime_error(SDL_GetError());
-		if (SDL_ReadLE16(file.get()) != 0x4d42 || SDL_RWseek(file.get(), 14, RW_SEEK_SET) != 14 ||
-		    SDL_ReadLE32(file.get()) != 40)
-			throw std::runtime_error("Expected a Windows BMP");
-		const auto width = SDL_ReadLE32(file.get());
-		const auto height = SDL_ReadLE32(file.get());
-		if (width != static_cast<unsigned>(target.Width) || height != static_cast<unsigned>(target.Height))
-			throw std::runtime_error("Expected " + std::to_string(target.Width) + "x" + std::to_string(target.Height));
-		if (SDL_ReadLE16(file.get()) != 1 || SDL_ReadLE16(file.get()) != 24 || SDL_ReadLE32(file.get()) != 0)
-			throw std::runtime_error("Expected uncompressed 24-bit color");
-		if (SDL_RWseek(file.get(), 0, RW_SEEK_SET) != 0)
-			throw std::runtime_error(SDL_GetError());
+	using Bytes = std::vector<uint8_t>;
 
-		using Surface = std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)>;
-		Surface image(SDL_LoadBMP_RW(file.get(), 0), SDL_FreeSurface);
-		if (!image)
-			throw std::runtime_error(SDL_GetError());
+	// A pack may include a build-time copy of its media. Prefer loose files so
+	// artists can edit and reload them without rebuilding the game.
+	struct MediaReader
+	{
+		const fs::path& Directory;
+		Json Cache;
+
+		Bytes Read(const std::string& name)
+		{
+			auto path = LocalFile(Directory, name);
+			auto size = fs::file_size(path);
+			if (!size || size > 8 * 1024 * 1024)
+				throw std::runtime_error("Invalid file size: " + name);
+			Bytes bytes(static_cast<size_t>(size));
+			std::ifstream input(path, std::ios::binary);
+			if (input)
+			{
+				if (!input.read(reinterpret_cast<char*>(bytes.data()), bytes.size()))
+					throw std::runtime_error("Incomplete file: " + name);
+				return bytes;
+			}
+			if (errno != EACCES || !fs::exists(Directory / "media.json"))
+				throw std::runtime_error("Cannot open " + name);
+			if (Cache.is_null())
+			{
+				auto cachePath = LocalFile(Directory, "media.json");
+				if (fs::file_size(cachePath) > 32 * 1024 * 1024)
+					throw std::runtime_error("Media cache exceeds 32 MiB");
+				std::ifstream stream(cachePath);
+				Cache = Json::parse(stream, [](int depth, Json::parse_event_t, Json&) {
+					if (depth > 1)
+						throw std::runtime_error("Invalid media cache");
+					return true;
+				});
+			}
+			const auto& hex = Cache.at(name).get_ref<const std::string&>();
+			if (hex.size() != bytes.size() * 2 ||
+			    fs::last_write_time(path) > fs::last_write_time(Directory / "media.json"))
+				throw std::runtime_error("Rebuild the media cache for " + name);
+			auto cursor = hex.data();
+			for (auto& byte : bytes)
+			{
+				auto result = std::from_chars(cursor, cursor + 2, byte, 16);
+				if (result.ec != std::errc{} || result.ptr != cursor + 2)
+					throw std::runtime_error("Invalid media cache for " + name);
+				cursor += 2;
+			}
+			return bytes;
+		}
+	};
+
+	Pixels ReadTexture(const Bytes& bytes, const gdrv_bitmap8& target)
+	{
+		int width, height, channels;
+		const auto size = static_cast<int>(bytes.size());
+		if (!stbi_info_from_memory(bytes.data(), size, &width, &height, &channels))
+			throw std::runtime_error("Expected a PNG or BMP image");
+		if (width != target.Width || height != target.Height)
+			throw std::runtime_error("Expected " + std::to_string(target.Width) + "x" + std::to_string(target.Height));
+
+		using Image = std::unique_ptr<stbi_uc, decltype(&stbi_image_free)>;
+		Image image(stbi_load_from_memory(bytes.data(), size, &width, &height, &channels, STBI_rgb_alpha),
+		            stbi_image_free);
+		if (!image || width != target.Width || height != target.Height)
+			throw std::runtime_error("Cannot decode image");
 		Pixels pixels(target.Stride * target.Height);
-		if (SDL_ConvertPixels(target.Width, target.Height, image->format->format, image->pixels, image->pitch,
-		                      SDL_PIXELFORMAT_ARGB8888, pixels.data(), target.Stride * sizeof(ColorRgba)) != 0)
-			throw std::runtime_error(SDL_GetError());
+		auto rgba = image.get();
+		for (int y = 0; y < height; ++y)
+		{
+			for (int x = 0; x < width; ++x, rgba += 4)
+				pixels[y * target.Stride + x] = ColorRgba{rgba[0], rgba[1], rgba[2], rgba[3]};
+		}
 		return pixels;
 	}
 
-	Replacements Prepare(const Pack& pack)
+	Sounds PrepareSounds(const Pack& pack, MediaReader& reader)
+	{
+		Sounds result;
+		for (const auto& item : pack.Sounds.items())
+		{
+			auto group = loader::find_sound_group(item.key());
+			if (group < 0 || item.key().find('\0') != std::string::npos || result.count(group))
+				throw std::runtime_error("Invalid or duplicate sound: " + item.key());
+			auto name = item.value().get<std::string>();
+			auto bytes = reader.Read(name);
+			if (bytes.size() < 44 || memcmp(bytes.data(), "RIFF", 4) || memcmp(bytes.data() + 8, "WAVE", 4))
+				throw std::runtime_error("Expected a WAV file: " + name);
+			if (!Mix_QuerySpec(nullptr, nullptr, nullptr))
+				continue;
+			auto stream = SDL_RWFromConstMem(bytes.data(), static_cast<int>(bytes.size()));
+			if (!stream)
+				throw std::runtime_error(SDL_GetError());
+			Chunk wave(Mix_LoadWAV_RW(stream, 1), Mix_FreeChunk);
+			if (!wave)
+				throw std::runtime_error(name + ": " + Mix_GetError());
+			result.emplace(group, std::move(wave));
+		}
+		return result;
+	}
+
+	Replacements PrepareTextures(const Pack& pack, MediaReader& reader)
 	{
 		Replacements result;
 		auto& table = *pb::record_table;
@@ -98,7 +182,7 @@ namespace
 				auto file = frames[i].get<std::string>();
 				try
 				{
-					result.emplace(target, ReadTexture(LocalFile(pack.Directory, file), *target));
+					result.emplace(target, ReadTexture(reader.Read(file), *target));
 				}
 				catch (const std::exception& error)
 				{
@@ -106,8 +190,8 @@ namespace
 				}
 			}
 		}
-		if (result.empty())
-			throw std::runtime_error("No texture frames specified");
+		if (result.empty() && pack.Sounds.empty())
+			throw std::runtime_error("Specify at least one texture or sound");
 		return result;
 	}
 
@@ -123,6 +207,7 @@ namespace
 	{
 		lastError.clear();
 		Replacements pending;
+		Sounds sounds;
 		if (!id.empty())
 		{
 			try
@@ -130,7 +215,9 @@ namespace
 				auto pack = packs.find(id);
 				if (pack == packs.end())
 					throw std::runtime_error("Pack unavailable");
-				pending = Prepare(pack->second);
+				MediaReader reader{pack->second.Directory, {}};
+				pending = PrepareTextures(pack->second, reader);
+				sounds = PrepareSounds(pack->second, reader);
 			}
 			catch (const std::exception& error)
 			{
@@ -150,13 +237,22 @@ namespace
 			originals.emplace(&bitmap, Pixels(source, source + entry.second.size()));
 			for (size_t i = 0; i < entry.second.size(); ++i)
 			{
-				if (!source[i].Color)
-					entry.second[i] = source[i];
+				auto& pixel = entry.second[i];
+				int alpha = pixel.GetAlpha();
+				auto blend = [alpha](int front, int back) {
+					return static_cast<uint8_t>((alpha * front + (255 - alpha) * back + 127) / 255);
+				};
+				const auto original = source[i];
+				if (!original.Color || alpha == 0)
+					pixel = original;
 				else
-					entry.second[i].SetAlpha(source[i].GetAlpha());
+					pixel = ColorRgba{blend(pixel.GetRed(), original.GetRed()),
+					                  blend(pixel.GetGreen(), original.GetGreen()),
+					                  blend(pixel.GetBlue(), original.GetBlue()), original.GetAlpha()};
 			}
 			SetPixels(bitmap, entry.second);
 		}
+		activeSounds.swap(sounds);
 		options::Options.TexturePackId.V = id;
 	}
 
@@ -171,7 +267,9 @@ namespace
 				throw std::runtime_error("Manifest too deeply nested");
 			return true;
 		});
-		if (data.at("version") != 1 || !data.at("textures").is_object() || !data.at("dataSets").is_array())
+		auto textures = data.value("textures", Json::object());
+		auto sounds = data.value("sounds", Json::object());
+		if (data.at("version") != 1 || !textures.is_object() || !sounds.is_object() || !data.at("dataSets").is_array())
 			throw std::runtime_error("Invalid version 1 manifest");
 		for (auto key : {"name", "author", "license"})
 		{
@@ -185,12 +283,19 @@ namespace
 		const auto& sets = data.at("dataSets");
 		if (std::find(sets.begin(), sets.end(), file) == sets.end())
 			throw std::runtime_error("Incompatible with " + file);
-		packs.emplace(directory.filename().u8string(), Pack{data.at("name"), directory, data.at("textures")});
+		packs.emplace(directory.filename().u8string(), Pack{data.at("name"), directory, std::move(textures), std::move(sounds)});
 	}
+}
+
+Mix_Chunk* TexturePacks::SoundForGroup(int groupIndex, Mix_Chunk* original)
+{
+	auto sound = activeSounds.find(groupIndex);
+	return sound == activeSounds.end() ? original : sound->second.get();
 }
 
 void TexturePacks::Clear()
 {
+	activeSounds.clear();
 	originals.clear();
 	packs.clear();
 	errors.clear();
@@ -202,8 +307,12 @@ void TexturePacks::Load(const char* basePath)
 	if (basePath)
 		root = fs::u8path(basePath) / "Themes";
 	auto saved = options::Options.TexturePackId.V;
-	Select("");
-	Clear();
+	// A failed live reload keeps the current pixels and mixer chunks.
+	packs.clear();
+	errors.clear();
+	lastError.clear();
+	if (basePath)
+		options::Options.TexturePackId.V.clear();
 	try
 	{
 		if (fs::exists(root))
@@ -238,7 +347,7 @@ void TexturePacks::Load(const char* basePath)
 
 void TexturePacks::Menu()
 {
-	if (!ImGui::BeginMenu("Textures"))
+	if (!ImGui::BeginMenu("Textures and Sounds"))
 		return;
 	const auto& selected = options::Options.TexturePackId.V;
 	if (ImGui::MenuItem("Original", nullptr, selected.empty()))

@@ -9,7 +9,7 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 - [x] Build the Windows x64 baseline from source and record [versions and build steps](Doc/Windows-build.md).
 - [x] Keep the source build in bin/Release and verify it starts with local game data alongside the executable.
 - [x] Compile and launch the Windows x64 game with local data from a clean checkout.
-- [ ] Investigate BMP read failures in the separate build/verify-pack checkout. Pulse loads in the primary bin/Release build.
+- [x] Verify Pulse loads in both Windows builds using a packaged media cache when loose BMP reads fail.
 - [ ] Check launch, flippers, scoring, drain, pause, audio and score persistence. Record frame times at 1080p and 4K for comparison.
 
 ## 2. Make one theme playable
@@ -17,8 +17,10 @@ The first playable milestone is a Windows x64 build that can switch between Clas
 - [x] Trace how pb.cpp, GroupData.cpp and render.cpp associate bitmaps, depth maps and collision geometry.
 - [x] Define [theme.json v1](Doc/Texture-packs.md) with name, author, license, compatible data sets and sprite overrides.
 - [x] Load the Pulse sample for all seven Windows bumpers and verify live texture restoration.
-- [ ] Extend the manifest with optional sound overrides.
-- [ ] Pair an original bumper graphic with a custom hit sound. Check sprite alignment, depth and collision timing at each supported resolution.
+- [x] Extend the manifest with optional WAV overrides and verify original cue timing and restoration.
+- [x] Support PNG and BMP frames in the same pack, including alpha blending.
+- [x] Pair a PNG starburst with a synthesized bumper hit in Pulse.
+- [ ] Check sprite alignment, depth and collision timing at each supported resolution.
 - [x] Add a live Table Theme picker under Options with persisted selection and Classic fallback.
 - [x] Verify Neon Overdrive and Deep Space color previews and a lossless return to Classic on a test texture.
 - [x] Handle missing files, invalid dimensions and incompatible packs with a clear message and a working fallback. Reject paths outside the theme folder.

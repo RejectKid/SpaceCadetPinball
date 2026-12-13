@@ -4,6 +4,7 @@
 #include "TPinballComponent.h"
 #include "pb.h"
 #include "Sound.h"
+#include "TexturePacks.h"
 #include "zdrv.h"
 
 
@@ -109,6 +110,18 @@ void loader::unload()
 	}
 
 	sound_count = 1;
+}
+
+int loader::find_sound_group(const std::string& name)
+{
+	for (int i = 1; i < sound_count; ++i)
+	{
+		auto group = sound_list[i].GroupIndex;
+		auto file = loader_table->field(group, FieldTypes::String);
+		if (file && SDL_strcasecmp(file, name.c_str()) == 0)
+			return group;
+	}
+	return -1;
 }
 
 int loader::get_sound_id(int groupIndex)
@@ -336,8 +349,11 @@ float loader::play_sound(int soundIndex, TPinballComponent *soundSource, const c
 {
 	if (soundIndex <= 0)
 		return 0.0;
-	Sound::PlaySound(sound_list[soundIndex].WavePtr, pb::time_ticks, soundSource, info);
-	return sound_list[soundIndex].Duration;
+	const auto& sound = sound_list[soundIndex];
+	auto wave = TexturePacks::SoundForGroup(sound.GroupIndex, sound.WavePtr);
+	Sound::PlaySound(wave, pb::time_ticks, soundSource, info);
+	// Mission timers depend on the original cue's duration.
+	return sound.Duration;
 }
 
 int loader::state_id(int groupIndex, int groupIndexOffset)

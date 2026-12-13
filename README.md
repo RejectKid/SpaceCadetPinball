@@ -55,9 +55,9 @@ Platforms covered by this project: desktop Windows, Linux and macOS.
 
 ## Compiling
 
-This fork requires C++17, SDL2 and SDL2_mixer. CMake uses an installed nlohmann_json 3.11 or newer, or downloads the checksum-pinned 3.12.0 header during configuration.
+This fork requires C++17, SDL2 and SDL2_mixer. CMake uses an installed nlohmann_json 3.11 or newer, or downloads the checksum-pinned 3.12.0 header during configuration. CMake also downloads a checksum-pinned stb_image header for BMP and PNG support.
 
-See the [Windows build guide](Doc/Windows-build.md) and [texture pack guide](Doc/Texture-packs.md).
+See the [Windows build guide](Doc/Windows-build.md) and [texture and sound pack guide](Doc/Texture-packs.md).
 
 ### On Windows
 

@@ -1,30 +1,51 @@
-# Texture packs
+# Texture and sound packs
 
-Use **Options → Table Theme → Textures → Pulse** to try the included pack with PINBALL.DAT. **Original** restores the table sprites. The color choices in the parent menu apply independently, so choose **Classic** to see a pack's own colors. The game saves both settings on normal exit.
+With PINBALL.DAT, select **Options → Table Theme → Textures and Sounds → Pulse**. Pulse changes all seven bumpers, adds a PNG starburst on bumper five and plays a synthesized chime for the shared bumper hit cue. Choose **Original** to restore the default sprites and sounds. Color presets work independently. Choose **Classic** to see the pack's own colors.
 
 ## Create a pack
 
-Make a new folder beside Pulse in the executable's Themes directory. The folder name is the saved pack ID. Give it a unique name because a rebuild can replace files in Pulse. Save a UTF-8 theme.json in that folder alongside the BMP files. Choose **Reload packs**, then select the pack. Reload also refreshes the active pack after edits.
+Create a folder beside Pulse under the executable's Themes directory. Its name becomes the saved pack ID. Save a UTF-8 theme.json and the referenced media directly in that folder. Select **Reload packs**, then select the pack. After edits, **Reload packs** refreshes the active pack. The game saves the selection on normal exit.
 
-This example replaces the first idle and hit frames of the first bumper. The two files are in [Pulse](../Themes/Pulse/theme.json).
+This example uses three files from [Pulse](../Themes/Pulse/theme.json).
 
     {
       "version": 1,
-      "name": "First bumper",
+      "name": "Starburst",
       "author": "Pulse contributors",
       "license": "CC0-1.0",
       "dataSets": ["PINBALL.DAT"],
       "textures": {
-        "a_bump1": ["halo-25x26-0.bmp", "halo-25x24-0-flash.bmp"]
+        "a_bump5": ["halo-20x20-0.bmp", "starburst.png"]
+      },
+      "sounds": {
+        "SOUND12.WAV": "pulse-hit.wav"
       }
     }
 
-- Use a version 1 manifest up to 64 KiB. Supply a name, author and license for your own work. Use uppercase data filenames in dataSets.
-- Each key in textures identifies a named, depth-mapped sprite group. The array follows the table's visual state order, starting at zero. Use null to skip a frame or stop the array after the last frame you want to replace. Include at least one replacement.
-- Use uncompressed, bottom-up 24-bit Windows BMPs with a 40-byte information header. Each image must match the frame's dimensions at the active resolution. Put files directly in the pack folder. Subdirectories and external paths are rejected.
-- The Windows table's seven a_bump groups each contain four pairs of idle and hit frames. Dimensions vary across states. See the [table dump](.dat%20dump.txt) or the in-game sprite viewer for group names and sizes.
-- A failed selection keeps the current textures. An invalid saved pack falls back to Original at startup or reload. Reopen the Textures menu to see errors.
+Supply your own name, author and license. Use uppercase data filenames in dataSets. Include textures, sounds or both. The manifest limit is 64 KiB and each media file can be up to 8 MiB. Use plain filenames without directory separators.
 
-## Rendering
+### Images
 
-GroupData pairs each bitmap with its depth map by resolution. After pb initializes the table and expands the palette, the loader validates the requested frames and updates their existing pixel buffers. The renderer redraws affected sprites on the next update. Transparent pixels and alpha come from the table. Collision geometry and depth maps stay attached to their original components.
+Each textures key names a depth-mapped sprite group. The array follows the table's visual state order, starting at zero. Use null to skip a frame or stop the array after the last replacement.
+
+Use BMP or PNG at the exact dimensions of the active resolution. PNG alpha blends custom artwork over the original pixels. Fully transparent pixels reveal the original artwork. The table's own transparency mask, depth maps and collision geometry stay in effect.
+
+The Windows table's seven a_bump groups each have four pairs of idle and hit frames. Sizes vary by state. See the [table dump](.dat%20dump.txt) or the in-game sprite viewer.
+
+### Audio
+
+Each sounds key is an original table WAV filename, matched without regard to case. Its value names a replacement WAV in the pack. Use PCM WAV for compatibility. A shared cue changes everywhere the table uses it. The game keeps the original timer duration and applies the normal volume and stereo controls. With audio disabled the graphics still work.
+
+### Troubleshooting
+
+An invalid saved pack falls back to Original at startup. A failed live selection or reload keeps the current sprites and sounds. Reopen the pack menu to see the error.
+
+On Windows, some installations can read the manifest but receive access denied when opening individual media files. The build creates a portable media.json cache for Pulse. Loose media takes priority. If file access is denied, the game can read the matching cached bytes. Keep the media files in place. Missing, resized or newer files require a fresh cache.
+
+For a custom pack, run this from the repository root after adding or editing media. Use lowercase .png, .bmp and .wav extensions and simple filenames for the cache generator.
+
+    cmake -DPACK=bin/Release/Themes/MyPack -P CMakeModules/PackMedia.cmake
+
+### Rendering
+
+GroupData pairs each bitmap with its depth map by resolution. After pb initializes the table and expands the palette, the loader validates the pack before updating the existing pixel buffers. The renderer redraws affected sprites on the next update.

@@ -213,10 +213,22 @@ else()
     target_include_directories(SpaceCadetPinball PRIVATE "${JSON_INCLUDE_DIR}")
 endif()
 
+set(STB_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/third_party/stb")
+file(DOWNLOAD
+    "https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/stb_image.h"
+    "${STB_INCLUDE_DIR}/stb_image.h"
+    EXPECTED_HASH SHA256=dfc2aadda6295f67f677587773f25e5bf8c8ad427ed0db7c518525c91e72e020
+    TLS_VERIFY ON)
+target_include_directories(SpaceCadetPinball PRIVATE "${STB_INCLUDE_DIR}")
+
 add_custom_command(TARGET SpaceCadetPinball POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/Themes/Pulse"
-        "$<TARGET_FILE_DIR:SpaceCadetPinball>/Themes/Pulse")
+        "$<TARGET_FILE_DIR:SpaceCadetPinball>/Themes/Pulse"
+    COMMAND ${CMAKE_COMMAND} "-DPACK=${CMAKE_CURRENT_SOURCE_DIR}/Themes/Pulse"
+        "-DOUTPUT=$<TARGET_FILE_DIR:SpaceCadetPinball>/Themes/Pulse/media.json"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/CMakeModules/PackMedia.cmake"
+    VERBATIM)
 
 # Skip pch on foreign code
 set_source_files_properties(
